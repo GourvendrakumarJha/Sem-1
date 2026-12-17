@@ -6,15 +6,19 @@ import {
   CheckCircle2,
   Coffee,
   Dice5,
+  Download,
   FileSpreadsheet,
   Gamepad2,
+  Home,
   Moon,
   Palette,
   RotateCcw,
+  Save,
   Search,
   Sun,
   Volume2,
   VolumeX,
+  WifiOff,
   Wrench,
   X,
 } from 'lucide-react'
@@ -31,9 +35,11 @@ import { RetroBackdrop } from './components/RetroBackdrop'
 import { SpinningPixelCoin } from './components/VoxelHeroWorld'
 import { StoreProvider, useStore } from './lib/store'
 import { sfx } from './lib/sound'
+import { usePwa } from './lib/pwa'
 
 const ArcadeView = lazy(() => import('./views/ArcadeView'))
 const SolvedTSOsView = lazy(() => import('./views/SolvedTSOsView'))
+const AppSaveModal = lazy(() => import('./components/AppSaveModal'))
 
 type Route =
   | { kind: 'home' }
@@ -76,8 +82,10 @@ function AppShell() {
   const [timerOpen, setTimerOpen] = useState(false)
   const [soundOpen, setSoundOpen] = useState(false)
   const [vibeOpen, setVibeOpen] = useState(false)
+  const [appModal, setAppModal] = useState<{ open: boolean; tab: 'install' | 'save' }>({ open: false, tab: 'install' })
   const [confirmReset, setConfirmReset] = useState(false)
   const konamiBufRef = useRef<string[]>([])
+  const pwa = usePwa()
 
   const {
     darkMode,
@@ -92,6 +100,7 @@ function AppShell() {
     powMode,
     crtScanlines,
     xp,
+    lastSavedAt,
     unlockSticker,
     pushToast,
     pokeBuddy,
@@ -214,7 +223,7 @@ function AppShell() {
         </AnimatePresence>
 
         {/* STICKY 3D 8-BIT HUD NAVBAR */}
-        <header className="no-print sticky top-0 z-30 border-b-[3px] border-[var(--border-ink)] bg-[var(--bg-paper)] shadow-[0_4px_0_var(--extrude-2),0_7px_0_var(--shadow-ink)]">
+        <header className="no-print sticky top-0 z-30 border-b-[3px] border-[var(--border-ink)] bg-[var(--bg-paper)] pt-[env(safe-area-inset-top)] shadow-[0_4px_0_var(--extrude-2),0_7px_0_var(--shadow-ink)]">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
@@ -330,6 +339,31 @@ function AppShell() {
 
               <button
                 type="button"
+                onClick={() => { sfx.pop(); setAppModal({ open: true, tab: pwa.isInstalled ? 'save' : 'install' }) }}
+                className={`zine-btn inline-flex items-center gap-1.5 px-2 py-1.5 text-xs ${
+                  !pwa.isOnline
+                    ? 'bg-[#FFD426] ink-on-bright'
+                    : pwa.canInstall || pwa.updateReady
+                      ? 'bg-[#4DFF88] ink-on-bright'
+                      : 'bg-[var(--bg-paper)]'
+                }`}
+                aria-label="Install app and save progress"
+                title={pwa.isInstalled ? 'Save & Backup Progress' : 'Install App & Save Progress'}
+              >
+                {!pwa.isOnline ? (
+                  <WifiOff className="h-4 w-4" />
+                ) : pwa.isInstalled ? (
+                  <Save className="h-4 w-4" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span className="hidden lg:inline font-mono-zine font-bold text-[11px]">
+                  {!pwa.isOnline ? 'Offline' : pwa.updateReady ? 'Update' : pwa.isInstalled ? 'Save' : 'App'}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   const next = !darkMode
                   setDarkMode(next)
@@ -390,7 +424,7 @@ function AppShell() {
         </main>
 
         {/* FOOTER */}
-        <footer className="no-print border-t-[2.5px] border-[var(--border-ink)] bg-[var(--bg-subtle)] py-6 pr-20 sm:pr-24">
+        <footer className="no-print border-t-[2.5px] border-[var(--border-ink)] bg-[var(--bg-subtle)] pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-6 pr-20 sm:pr-24">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 text-xs">
             <div className="space-y-1">
               <div className="font-poster text-xs">SEM-1! 8-BIT 3D SURVIVAL QUEST</div>
@@ -399,13 +433,21 @@ function AppShell() {
                 {TOTAL_LABS} Experiments · 100105 AI &amp; 100110 Constitution excluded.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => { sfx.pop(); navigate('#/solved') }}
                 className="font-mono-zine font-bold underline decoration-dotted hover:text-[#FF4D9D]"
               >
                 Progress: {solvedTSOs.length}/{TOTAL_TSOS} TSOs · {signedLabs.length}/{TOTAL_LABS} Labs
+              </button>
+              <button
+                type="button"
+                onClick={() => { sfx.pop(); setAppModal({ open: true, tab: 'save' }) }}
+                className="zine-pill bg-[#4DFF88] ink-on-bright inline-flex items-center gap-1 px-2.5 py-1 text-[10px]"
+                title="Auto-saved on this device — click to export/transfer"
+              >
+                <Save className="h-3 w-3" /> {lastSavedAt ? 'Saved ✓ · Backup' : 'Backup / App'}
               </button>
               {!confirmReset ? (
                 <button
@@ -441,8 +483,52 @@ function AppShell() {
           </div>
         </footer>
 
+        {/* MOBILE BOTTOM APP TAB BAR */}
+        <nav
+          aria-label="Mobile app navigation"
+          className="no-print fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 border-t-[3px] border-[var(--border-ink)] bg-[var(--bg-paper)] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_0_var(--shadow-ink)] md:hidden"
+        >
+          {[
+            { id: 'home', label: 'Home', icon: Home, active: route.kind === 'home', onClick: () => navigate('#/') },
+            { id: 'solved', label: `TSOs (${solvedTSOs.length})`, icon: CheckCircle2, active: route.kind === 'solved', onClick: () => navigate('#/solved') },
+            { id: 'arcade', label: 'Arcade', icon: Gamepad2, active: route.kind === 'arcade', onClick: () => navigate('#/arcade') },
+            { id: 'cheats', label: 'Cheats', icon: FileSpreadsheet, active: route.kind === 'cheatsheet', onClick: () => navigate('#/cheatsheet') },
+            {
+              id: 'app',
+              label: pwa.isInstalled ? 'Save' : 'App',
+              icon: pwa.isInstalled ? Save : Download,
+              active: appModal.open,
+              onClick: () => setAppModal({ open: true, tab: pwa.isInstalled ? 'save' : 'install' }),
+            },
+          ].map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { sfx.click(); item.onClick() }}
+                className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-mono-zine font-bold transition-colors ${
+                  item.active ? 'bg-[#FFE14D] ink-on-bright' : 'text-[var(--ink-soft)]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="truncate max-w-full px-0.5">{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
         <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
         <ChaiTimer open={timerOpen} onClose={() => setTimerOpen(false)} />
+        {appModal.open && (
+          <Suspense fallback={null}>
+            <AppSaveModal
+              open={appModal.open}
+              initialTab={appModal.tab}
+              onClose={() => setAppModal((m) => ({ ...m, open: false }))}
+            />
+          </Suspense>
+        )}
         <PartyDock />
         <ChaiBuddy timerOpen={timerOpen} />
         <PixelEffectsLayer />

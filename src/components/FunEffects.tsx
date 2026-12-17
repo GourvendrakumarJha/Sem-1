@@ -179,7 +179,7 @@ export function PartyDock() {
   if (!showParty && !showCoins) return null
 
   return (
-    <div className="fixed bottom-4 left-4 z-30 flex items-center gap-2 no-print">
+    <div className="fixed bottom-[4.5rem] md:bottom-4 left-3 md:left-4 z-30 flex items-center gap-2 no-print">
       {showParty && (
         <button
           type="button"

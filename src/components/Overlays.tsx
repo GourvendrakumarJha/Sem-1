@@ -208,7 +208,7 @@ export function ChaiTimer({ open, onClose }: { open: boolean; onClose: () => voi
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed bottom-4 right-4 z-40 w-72 zine-card p-4 no-print"
+          className="fixed bottom-[4.5rem] md:bottom-4 right-3 md:right-4 z-40 w-72 zine-card p-4 no-print"
           initial={{ y: 40, opacity: 0, rotate: 2 }}
           animate={{ y: 0, opacity: 1, rotate: 0 }}
           exit={{ y: 40, opacity: 0 }}
@@ -389,7 +389,7 @@ export function SoundPopover({ open, onClose }: { open: boolean; onClose: () => 
 export function ToastStack() {
   const { toasts, dismissToast } = useStore()
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-sm flex-col gap-2 no-print">
+    <div className="pointer-events-none fixed bottom-[4.5rem] md:bottom-4 left-3 md:left-4 z-50 flex max-w-sm flex-col gap-2 no-print">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

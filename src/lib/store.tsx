@@ -1,6 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { sfx, type SoundPack } from './sound'
 import { firePartyConfetti, triggerCoinRain } from './fun'
+import {
+  checkStoragePersistence,
+  clearIdbBackup,
+  decodeSavePayload,
+  encodeSaveCode,
+  readIdbBackup,
+  requestStoragePersistence,
+  writeIdbBackup,
+  type StorageDurability,
+} from './storage'
 import { STICKER_CATALOG } from '../data/meta'
 import { THEORY_COURSES } from '../data'
 import {
@@ -85,6 +95,7 @@ interface PersistedState {
   placedStickers: PlacedSticker[]
   vivaBest: number
   binaryBest: number
+  lastSavedAt: number | null
 }
 
 const DEFAULT_STATE: PersistedState = {
@@ -113,6 +124,7 @@ const DEFAULT_STATE: PersistedState = {
   placedStickers: [],
   vivaBest: 0,
   binaryBest: 0,
+  lastSavedAt: null,
 }
 
 const VALID_UNIT_KEYS = new Set<string>()
@@ -136,65 +148,139 @@ function computeLiveCompletedUnits(solved: Set<string>): string[] {
 
 const VALID_HATS: ChaiHat[] = ['none', 'party', 'grad', 'wizard', 'crown', 'halo']
 
-function loadState(): PersistedState {
+function sanitizeState(rawParsed: unknown): PersistedState {
+  if (!rawParsed || typeof rawParsed !== 'object') return DEFAULT_STATE
+  const parsed = rawParsed as Partial<PersistedState>
+  const quizBest: Record<string, number> = {}
+  if (parsed.quizBest && typeof parsed.quizBest === 'object') {
+    for (const [k, v] of Object.entries(parsed.quizBest)) {
+      if (keepActiveKey(k) && typeof v === 'number' && Number.isFinite(v)) quizBest[k] = v
+    }
+  }
+  const solvedTSOs = Array.isArray(parsed.solvedTSOs)
+    ? Array.from(new Set(parsed.solvedTSOs.filter((k): k is string => typeof k === 'string' && keepActiveKey(k))))
+    : []
+  const liveCleared = computeLiveCompletedUnits(new Set(solvedTSOs))
+  const savedCleared = Array.isArray(parsed.clearedUnits)
+    ? parsed.clearedUnits.filter((k): k is string => typeof k === 'string' && VALID_UNIT_KEYS.has(k))
+    : []
+  const clearedUnits = Array.from(new Set([...savedCleared, ...liveCleared]))
+  const clearedCount = clearedUnits.length
+
+  let paperStyle: PaperStyle = 'dots'
+  if (
+    parsed.paperStyle === 'grid' ||
+    parsed.paperStyle === 'blueprint' ||
+    parsed.paperStyle === 'dmg' ||
+    (parsed.paperStyle === 'synthwave' && hasReward(clearedCount, 'theme-synthwave')) ||
+    (parsed.paperStyle === 'gold' && hasReward(clearedCount, 'theme-gold'))
+  ) {
+    paperStyle = parsed.paperStyle
+  }
+
+  const rawHat: ChaiHat =
+    typeof parsed.chaiHat === 'string' && VALID_HATS.includes(parsed.chaiHat as ChaiHat)
+      ? (parsed.chaiHat as ChaiHat)
+      : 'none'
+  const rawHatDef = CHAI_HATS.find((h) => h.id === rawHat)
+  const chaiHat: ChaiHat = rawHatDef && clearedCount >= rawHatDef.unitsRequired ? rawHat : 'none'
+
+  return {
+    ...DEFAULT_STATE,
+    ...parsed,
+    solvedTSOs,
+    masteredConcepts: Array.isArray(parsed.masteredConcepts)
+      ? Array.from(new Set(parsed.masteredConcepts.filter((k): k is string => typeof k === 'string' && keepActiveKey(k))))
+      : [],
+    signedLabs: Array.isArray(parsed.signedLabs)
+      ? Array.from(new Set(parsed.signedLabs.filter((k): k is string => typeof k === 'string' && keepActiveKey(k))))
+      : [],
+    clearedUnits,
+    bookmarks: Array.isArray(parsed.bookmarks)
+      ? Array.from(new Set(parsed.bookmarks.filter((k): k is string => typeof k === 'string' && keepActiveKey(k))))
+      : [],
+    stickers: Array.isArray(parsed.stickers)
+      ? Array.from(new Set(parsed.stickers.filter((k): k is string => typeof k === 'string')))
+      : [],
+    placedStickers: Array.isArray(parsed.placedStickers)
+      ? parsed.placedStickers.filter(
+          (p): p is PlacedSticker =>
+            Boolean(p) &&
+            typeof p === 'object' &&
+            typeof p.uid === 'string' &&
+            typeof p.id === 'string' &&
+            typeof p.x === 'number' &&
+            typeof p.y === 'number' &&
+            typeof p.rot === 'number',
+        )
+      : [],
+    quizBest,
+    paperStyle,
+    chaiHat,
+    pixelTrail: Boolean(parsed.pixelTrail) && hasReward(clearedCount, 'pixel-trail'),
+    shootingStars: Boolean(parsed.shootingStars) && hasReward(clearedCount, 'voxel-trophy'),
+    rainbowTitles: Boolean(parsed.rainbowTitles) && hasReward(clearedCount, 'theme-gold'),
+    discoGrid: Boolean(parsed.discoGrid) && hasReward(clearedCount, 'god-mode'),
+    islandCoins: typeof parsed.islandCoins === 'number' && Number.isFinite(parsed.islandCoins) ? Math.max(0, parsed.islandCoins) : 0,
+    vivaBest: typeof parsed.vivaBest === 'number' && Number.isFinite(parsed.vivaBest) ? Math.max(0, parsed.vivaBest) : 0,
+    binaryBest: typeof parsed.binaryBest === 'number' && Number.isFinite(parsed.binaryBest) ? Math.max(0, parsed.binaryBest) : 0,
+    chaiClicks: typeof parsed.chaiClicks === 'number' && Number.isFinite(parsed.chaiClicks) ? Math.max(0, parsed.chaiClicks) : 0,
+    crtScanlines: typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
+    lastSavedAt: typeof parsed.lastSavedAt === 'number' && Number.isFinite(parsed.lastSavedAt) ? parsed.lastSavedAt : null,
+  }
+}
+
+function mergePersistedStates(local: PersistedState, incoming: PersistedState): PersistedState {
+  const quizBest: Record<string, number> = { ...local.quizBest }
+  for (const [k, v] of Object.entries(incoming.quizBest)) {
+    quizBest[k] = Math.max(quizBest[k] ?? 0, v)
+  }
+  const placedMap = new Map<string, PlacedSticker>()
+  for (const p of [...local.placedStickers, ...incoming.placedStickers]) placedMap.set(p.uid, p)
+  const solvedTSOs = Array.from(new Set([...local.solvedTSOs, ...incoming.solvedTSOs]))
+  const clearedUnits = Array.from(
+    new Set([...local.clearedUnits, ...incoming.clearedUnits, ...computeLiveCompletedUnits(new Set(solvedTSOs))]),
+  )
+  return sanitizeState({
+    ...local,
+    solvedTSOs,
+    masteredConcepts: Array.from(new Set([...local.masteredConcepts, ...incoming.masteredConcepts])),
+    signedLabs: Array.from(new Set([...local.signedLabs, ...incoming.signedLabs])),
+    clearedUnits,
+    bookmarks: Array.from(new Set([...local.bookmarks, ...incoming.bookmarks])),
+    stickers: Array.from(new Set([...local.stickers, ...incoming.stickers])),
+    placedStickers: Array.from(placedMap.values()),
+    quizBest,
+    islandCoins: Math.max(local.islandCoins, incoming.islandCoins),
+    vivaBest: Math.max(local.vivaBest, incoming.vivaBest),
+    binaryBest: Math.max(local.binaryBest, incoming.binaryBest),
+    chaiClicks: Math.max(local.chaiClicks, incoming.chaiClicks),
+    chaiHat: local.chaiHat !== 'none' ? local.chaiHat : incoming.chaiHat,
+    lastSavedAt: Date.now(),
+  })
+}
+
+function hasAnyProgress(s: PersistedState): boolean {
+  return (
+    s.solvedTSOs.length > 0 ||
+    s.signedLabs.length > 0 ||
+    s.masteredConcepts.length > 0 ||
+    s.clearedUnits.length > 0 ||
+    s.stickers.length > 0 ||
+    s.vivaBest > 0 ||
+    s.binaryBest > 0 ||
+    s.islandCoins > 0 ||
+    Object.keys(s.quizBest).length > 0
+  )
+}
+
+function loadState(): { state: PersistedState; hadLocal: boolean } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return DEFAULT_STATE
-    const parsed = JSON.parse(raw) as Partial<PersistedState>
-    const quizBest: Record<string, number> = {}
-    if (parsed.quizBest && typeof parsed.quizBest === 'object') {
-      for (const [k, v] of Object.entries(parsed.quizBest)) {
-        if (keepActiveKey(k) && typeof v === 'number') quizBest[k] = v
-      }
-    }
-    const solvedTSOs = Array.isArray(parsed.solvedTSOs) ? parsed.solvedTSOs.filter(keepActiveKey) : []
-    const liveCleared = computeLiveCompletedUnits(new Set(solvedTSOs))
-    const savedCleared = Array.isArray(parsed.clearedUnits)
-      ? parsed.clearedUnits.filter((k) => typeof k === 'string' && VALID_UNIT_KEYS.has(k))
-      : []
-    const clearedUnits = Array.from(new Set([...savedCleared, ...liveCleared]))
-    const clearedCount = clearedUnits.length
-
-    let paperStyle: PaperStyle = 'dots'
-    if (
-      parsed.paperStyle === 'grid' ||
-      parsed.paperStyle === 'blueprint' ||
-      parsed.paperStyle === 'dmg' ||
-      (parsed.paperStyle === 'synthwave' && hasReward(clearedCount, 'theme-synthwave')) ||
-      (parsed.paperStyle === 'gold' && hasReward(clearedCount, 'theme-gold'))
-    ) {
-      paperStyle = parsed.paperStyle
-    }
-
-    const rawHat: ChaiHat =
-      typeof parsed.chaiHat === 'string' && VALID_HATS.includes(parsed.chaiHat as ChaiHat)
-        ? (parsed.chaiHat as ChaiHat)
-        : 'none'
-    const rawHatDef = CHAI_HATS.find((h) => h.id === rawHat)
-    const chaiHat: ChaiHat = rawHatDef && clearedCount >= rawHatDef.unitsRequired ? rawHat : 'none'
-
-    return {
-      ...DEFAULT_STATE,
-      ...parsed,
-      solvedTSOs,
-      masteredConcepts: Array.isArray(parsed.masteredConcepts) ? parsed.masteredConcepts.filter(keepActiveKey) : [],
-      signedLabs: Array.isArray(parsed.signedLabs) ? parsed.signedLabs.filter(keepActiveKey) : [],
-      clearedUnits,
-      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks.filter(keepActiveKey) : [],
-      stickers: Array.isArray(parsed.stickers) ? parsed.stickers : [],
-      placedStickers: Array.isArray(parsed.placedStickers) ? parsed.placedStickers : [],
-      quizBest,
-      paperStyle,
-      chaiHat,
-      pixelTrail: Boolean(parsed.pixelTrail) && hasReward(clearedCount, 'pixel-trail'),
-      shootingStars: Boolean(parsed.shootingStars) && hasReward(clearedCount, 'voxel-trophy'),
-      rainbowTitles: Boolean(parsed.rainbowTitles) && hasReward(clearedCount, 'theme-gold'),
-      discoGrid: Boolean(parsed.discoGrid) && hasReward(clearedCount, 'god-mode'),
-      islandCoins: typeof parsed.islandCoins === 'number' && Number.isFinite(parsed.islandCoins) ? parsed.islandCoins : 0,
-      crtScanlines: typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
-    }
+    if (!raw) return { state: DEFAULT_STATE, hadLocal: false }
+    return { state: sanitizeState(JSON.parse(raw)), hadLocal: true }
   } catch {
-    return DEFAULT_STATE
+    return { state: DEFAULT_STATE, hadLocal: false }
   }
 }
 
@@ -263,6 +349,14 @@ interface StoreContextValue extends PersistedState {
   unlockSticker: (id: string) => boolean
   setPlacedStickers: (items: PlacedSticker[]) => void
   resetProgress: () => void
+  storageDurability: StorageDurability
+  requestDurableStorage: () => Promise<StorageDurability>
+  getSaveCode: () => string
+  exportSaveJson: () => string
+  importSave: (
+    raw: string,
+    mode: 'merge' | 'replace',
+  ) => { addedTSOs: number; totalTSOs: number; totalUnits: number; totalLabs: number }
   xp: number
   rank: (typeof RANKS)[number]
   nextRank: (typeof RANKS)[number] | null
@@ -277,9 +371,14 @@ const StoreContext = createContext<StoreContextValue | null>(null)
 let bubbleSeq = 1
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<PersistedState>(() => loadState())
+  const initialRef = useRef<{ state: PersistedState; hadLocal: boolean } | null>(null)
+  if (!initialRef.current) initialRef.current = loadState()
+  const [state, setState] = useState<PersistedState>(() => initialRef.current!.state)
+  const [storageDurability, setStorageDurability] = useState<StorageDurability>('unknown')
   const stateRef = useRef(state)
   stateRef.current = state
+  const idbCheckedRef = useRef(initialRef.current.hadLocal)
+  const askedPersistRef = useRef(false)
   const [panicMode, setPanicMode] = useState(false)
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [buddyBubble, setBuddyBubble] = useState<BuddyBubble | null>(null)
@@ -312,7 +411,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       if (stateRef.current.stickers.includes(id)) return false
       const def = STICKER_CATALOG.find((s) => s.id === id)
-      const updated = { ...stateRef.current, stickers: [...stateRef.current.stickers, id] }
+      const updated = { ...stateRef.current, stickers: [...stateRef.current.stickers, id], lastSavedAt: Date.now() }
       stateRef.current = updated
       setState(updated)
       window.setTimeout(() => {
@@ -344,15 +443,86 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     root.classList.add(`paper-${state.paperStyle}`)
     root.classList.toggle('crt-scanlines', state.crtScanlines)
     root.classList.toggle('rainbow-titles', state.rainbowTitles && hasReward(state.clearedUnits.length, 'theme-gold'))
+
+    const themeColor =
+      state.paperStyle === 'blueprint'
+        ? '#0b265c'
+        : state.paperStyle === 'dmg'
+          ? '#8bac0f'
+          : state.paperStyle === 'synthwave'
+            ? '#110424'
+            : state.paperStyle === 'gold'
+              ? '#f7d969'
+              : state.darkMode
+                ? '#120d26'
+                : '#cce5ff'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [state.darkMode, state.paperStyle, state.crtScanlines, state.rainbowTitles, state.clearedUnits.length])
 
+  // Restore from IndexedDB mirror if localStorage was wiped/evicted
   useEffect(() => {
+    let active = true
+    checkStoragePersistence().then((d) => {
+      if (active) setStorageDurability(d)
+    })
+    if (idbCheckedRef.current) return () => { active = false }
+    readIdbBackup().then((backup) => {
+      idbCheckedRef.current = true
+      if (!active || !backup) return
+      const restored = sanitizeState(backup)
+      if (!hasAnyProgress(restored)) return
+      const merged = hasAnyProgress(stateRef.current) ? mergePersistedStates(stateRef.current, restored) : restored
+      stateRef.current = merged
+      setState(merged)
+      pushToast(
+        'SAVE RESTORED!',
+        `Recovered ${merged.solvedTSOs.length} TSOs & ${merged.clearedUnits.length} cleared units from your device vault.`,
+        '#4DFF88',
+      )
+    })
+    return () => {
+      active = false
+    }
+  }, [pushToast])
+
+  // Dual-write progress to localStorage (sync) + IndexedDB mirror (async)
+  useEffect(() => {
+    if (!idbCheckedRef.current && !hasAnyProgress(state)) return
+    idbCheckedRef.current = true
+    const stamped = hasAnyProgress(state) && !state.lastSavedAt ? { ...state, lastSavedAt: Date.now() } : state
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped))
     } catch {
       // ignore quota errors
     }
+    void writeIdbBackup(stamped)
+
+    if (hasAnyProgress(stamped) && !askedPersistRef.current) {
+      askedPersistRef.current = true
+      requestStoragePersistence().then((d) => setStorageDurability(d))
+    }
   }, [state])
+
+  // Flush synchronously before the tab/app is backgrounded or closed
+  useEffect(() => {
+    const flush = () => {
+      if (!idbCheckedRef.current && !hasAnyProgress(stateRef.current)) return
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateRef.current))
+      } catch {
+        // ignore quota errors
+      }
+    }
+    window.addEventListener('pagehide', flush)
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [])
 
   const toggleTSO = useCallback(
     (courseCode: string, tsoId: string) => {
@@ -360,7 +530,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const prev = stateRef.current
       const exists = prev.solvedTSOs.includes(key)
       const nextSolved = exists ? prev.solvedTSOs.filter((k) => k !== key) : [...prev.solvedTSOs, key]
-      let updated: PersistedState = { ...prev, solvedTSOs: nextSolved }
+      let updated: PersistedState = { ...prev, solvedTSOs: nextSolved, lastSavedAt: Date.now() }
       let celebration: UnitClearCelebration | null = null
       let newlyEarnedStickers: string[] = []
 
@@ -470,7 +640,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const cur = stateRef.current.masteredConcepts
       const exists = cur.includes(key)
       const next = exists ? cur.filter((k) => k !== key) : [...cur, key]
-      const updated = { ...stateRef.current, masteredConcepts: next }
+      const updated = { ...stateRef.current, masteredConcepts: next, lastSavedAt: Date.now() }
       stateRef.current = updated
       setState(updated)
       if (!exists) pokeBuddy('smug', `Brain updated with ${topicCode}!`)
@@ -485,7 +655,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const cur = stateRef.current.signedLabs
       const exists = cur.includes(key)
       const next = exists ? cur.filter((k) => k !== key) : [...cur, key]
-      const updated = { ...stateRef.current, signedLabs: next }
+      const updated = { ...stateRef.current, signedLabs: next, lastSavedAt: Date.now() }
       stateRef.current = updated
       setState(updated)
       if (!exists) {
@@ -502,13 +672,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({
       ...prev,
       quizBest: { ...prev.quizBest, [key]: Math.max(prev.quizBest[key] ?? 0, pct) },
+      lastSavedAt: Date.now(),
     }))
   }, [])
 
   const recordVivaBest = useCallback(
     (score: number) => {
       if (score >= 50) unlockSticker('viva-survivor')
-      setState((prev) => ({ ...prev, vivaBest: Math.max(prev.vivaBest, score) }))
+      setState((prev) => ({ ...prev, vivaBest: Math.max(prev.vivaBest, score), lastSavedAt: Date.now() }))
     },
     [unlockSticker],
   )
@@ -516,7 +687,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const recordBinaryBest = useCallback(
     (score: number) => {
       if (score >= 5) unlockSticker('bit-wizard')
-      setState((prev) => ({ ...prev, binaryBest: Math.max(prev.binaryBest, score) }))
+      setState((prev) => ({ ...prev, binaryBest: Math.max(prev.binaryBest, score), lastSavedAt: Date.now() }))
     },
     [unlockSticker],
   )
@@ -568,7 +739,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const resetProgress = useCallback(() => {
     setRecentUnitClear(null)
-    setState((prev) => ({
+    idbCheckedRef.current = true
+    const prev = stateRef.current
+    const wiped: PersistedState = {
       ...DEFAULT_STATE,
       darkMode: prev.darkMode,
       paperStyle: prev.paperStyle === 'synthwave' || prev.paperStyle === 'gold' ? 'dots' : prev.paperStyle,
@@ -577,8 +750,64 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       muted: prev.muted,
       volume: prev.volume,
       soundPack: prev.soundPack,
-    }))
+      lastSavedAt: null,
+    }
+    stateRef.current = wiped
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(wiped))
+    } catch {
+      // ignore
+    }
+    void clearIdbBackup()
+    setState(wiped)
   }, [])
+
+  const requestDurableStorage = useCallback(async () => {
+    askedPersistRef.current = true
+    const d = await requestStoragePersistence()
+    setStorageDurability(d)
+    return d
+  }, [])
+
+  const getSaveCode = useCallback(() => encodeSaveCode(stateRef.current), [])
+
+  const exportSaveJson = useCallback(
+    () =>
+      JSON.stringify(
+        {
+          app: 'sem1-survival-quest',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: stateRef.current,
+        },
+        null,
+        2,
+      ),
+    [],
+  )
+
+  const importSave = useCallback(
+    (raw: string, mode: 'merge' | 'replace') => {
+      const payload = decodeSavePayload(raw)
+      const incoming = sanitizeState(payload)
+      const prev = stateRef.current
+      const next =
+        mode === 'merge'
+          ? mergePersistedStates(prev, incoming)
+          : { ...incoming, lastSavedAt: Date.now() }
+      idbCheckedRef.current = true
+      stateRef.current = next
+      setState(next)
+      pokeBuddy('hyped', mode === 'merge' ? 'Save merged! Double the power!' : 'Save cartridge loaded!')
+      return {
+        addedTSOs: next.solvedTSOs.length - prev.solvedTSOs.length,
+        totalTSOs: next.solvedTSOs.length,
+        totalUnits: next.clearedUnits.length,
+        totalLabs: next.signedLabs.length,
+      }
+    },
+    [pokeBuddy],
+  )
 
   const solvedSet = useMemo(() => new Set(state.solvedTSOs), [state.solvedTSOs])
   const conceptSet = useMemo(() => new Set(state.masteredConcepts), [state.masteredConcepts])
@@ -641,8 +870,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSoundPack: (soundPack) => setState((p) => ({ ...p, soundPack })),
     bumpChai,
     unlockSticker,
-    setPlacedStickers: (placedStickers) => setState((p) => ({ ...p, placedStickers })),
+    setPlacedStickers: (placedStickers) => setState((p) => ({ ...p, placedStickers, lastSavedAt: Date.now() })),
     resetProgress,
+    storageDurability,
+    requestDurableStorage,
+    getSaveCode,
+    exportSaveJson,
+    importSave,
     xp,
     rank,
     nextRank,

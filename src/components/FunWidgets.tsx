@@ -260,7 +260,7 @@ export function ChaiBuddy({ timerOpen }: { timerOpen: boolean }) {
         type="button"
         onClick={() => { sfx.boing(); setShowBuddy(true); pokeBuddy('hyped', 'I’m back! Did you miss me?') }}
         className={`fixed right-4 z-30 zine-pill ink-on-bright bg-[#FFD426] px-2.5 py-1 text-[10px] shadow-[3px_3px_0_var(--shadow-ink)] no-print ${
-          timerOpen ? 'bottom-[260px]' : 'bottom-4'
+          timerOpen ? 'bottom-[320px] md:bottom-[260px]' : 'bottom-[4.5rem] md:bottom-4'
         }`}
         title="Summon Chai-mon study buddy"
       >
@@ -290,7 +290,7 @@ export function ChaiBuddy({ timerOpen }: { timerOpen: boolean }) {
   return (
     <div
       className={`fixed right-3 sm:right-5 z-30 flex flex-col items-end gap-1.5 no-print transition-all duration-300 ${
-        timerOpen ? 'bottom-[264px]' : 'bottom-3 sm:bottom-4'
+        timerOpen ? 'bottom-[324px] md:bottom-[264px]' : 'bottom-[4.25rem] md:bottom-4'
       }`}
     >
       <AnimatePresence>

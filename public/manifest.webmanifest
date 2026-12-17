@@ -1,0 +1,60 @@
+{
+  "id": "/",
+  "name": "SEM-1! 8-Bit Survival Quest",
+  "short_name": "SEM-1!",
+  "description": "Offline-ready 3D 8-bit B.Tech Sem-1 Group-A study app with 5 theory courses, 133 solved TSOs, 45 lab experiments, unit rewards & arcade.",
+  "start_url": "/#/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#120d26",
+  "theme_color": "#120d26",
+  "categories": ["education", "books", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Solved TSO Vault",
+      "short_name": "Solved",
+      "url": "/#/solved",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Unit Rewards & Loot",
+      "short_name": "Rewards",
+      "url": "/#/rewards",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "3 AM Cheat Sheet",
+      "short_name": "Cheat Sheet",
+      "url": "/#/cheatsheet",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Backbench Arcade",
+      "short_name": "Arcade",
+      "url": "/#/arcade",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
