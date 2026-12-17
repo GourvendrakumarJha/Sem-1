@@ -1,0 +1,793 @@
+import type { Unit } from './types'
+
+export const CFET_UNITS_1_TO_3: Unit[] = [
+  /* ==================== UNIT 1 ==================== */
+  {
+    number: 1,
+    code: 'Unit 1.0',
+    title: 'Fundamentals of Computer Systems',
+    hours: 8,
+    mappedCO: 'CO1',
+    vibe: 'Pop the hood on the silicon box: CPUs, registers, cache, Von Neumann & compilers.',
+    concepts: [
+      {
+        code: '1.1',
+        title: 'Classification of Computers & Functional Units',
+        tag: 'CONCEPT',
+        summary:
+          'Computers classify along three quick axes: **Size/Power** (*Supercomputer, Mainframe, Minicomputer, Microcomputer*), **Data Type/Working** (*Analog, Digital, Hybrid*), and **Purpose** (*General-purpose* vs *Special-purpose/Embedded*).',
+        points: [
+          '**Supercomputers:** FLOPS monsters for weather, nuclear sim, genomics (e.g. India’s *PARAM Siddhi-AI*, *AIRAWAT* — C-DAC!).',
+          '**Mainframes:** Massive throughput & 24×7 reliability (banks, IRCTC ticketing, airlines).',
+          '**Minicomputers:** Mid-range multi-user servers (labs, SMEs). **Microcomputers:** Desktops, laptops, tablets, smartphones, Raspberry Pi.',
+          '**5 Functional Units:** Input Unit → Memory Unit (Primary + Secondary) ↔ **CPU** (**ALU + Control Unit**) → Output Unit.',
+        ],
+        analogy: 'Supercomputer = Formula-1 race car (insane speed on 1 huge job); Mainframe = 24-coach express train (moves millions of passengers reliably every day); Laptop = your trusty scooter.',
+      },
+      {
+        code: '1.2',
+        title: 'CPU Organization & Instruction Cycle',
+        tag: 'MUST KNOW',
+        summary:
+          'The **CPU (Central Processing Unit)** is the computer’s brain, composed of the **ALU** (math `+ − × ÷` & logic `AND/OR/compare`), **Control Unit (CU)** (traffic cop issuing timing/control signals), and **Registers** (tiny ultra-fast scratchpad).',
+        points: [
+          '**Machine (Instruction) Cycle (F-D-E-S):** 1. **Fetch** instruction from RAM (using PC) → 2. **Decode** opcode in CU → 3. **Execute** in ALU → 4. **Store (Write-back)** result to register/RAM.',
+          '**System Buses (3):** **Data bus** (bidirectional, carries actual data), **Address bus** (unidirectional CPU → RAM, width $k$ bits addresses $2^k$ locations!), **Control bus** (read/write, clock, interrupt signals).',
+        ],
+        analogy: 'CPU is a chef: **CU** reads the recipe, **ALU** chops & cooks, **Registers** are the cutting board right under the knife, and **Clock speed (GHz)** is how fast the chef moves.',
+      },
+      {
+        code: '1.3',
+        title: 'Memory Architecture, Representation & Hierarchy',
+        tag: 'MUST KNOW',
+        summary:
+          'Memory stores binary words (`1 bit`, `4 bits = 1 nibble`, `8 bits = 1 byte`, `1 KB = 1024 B`, `MB`, `GB`, `TB`, `PB`). We can’t afford 1 TB of ultra-fast SRAM, so computers stack a **Memory Hierarchy Pyramid**!',
+        points: [
+          '**Top → Bottom:** **Cost/bit ↓, Speed ↓, Capacity ↑, Access time ↑**.',
+          '**RAM (Volatile):** **SRAM** (flip-flops, no refresh, blazing fast, expensive → *Cache*) vs **DRAM** (capacitor+transistor, needs periodic refresh, cheap, dense → *Main RAM*).',
+          '**ROM (Non-volatile):** PROM (write once), EPROM (erase via UV light), **EEPROM** (erase electrically), **Flash** (SSDs, pendrives).',
+          '**Secondary/Tertiary:** HDD (magnetic platters), SSD (NVMe/SATA NAND flash), optical discs, magnetic tape, cloud.',
+        ],
+        diagram: 'memory-hierarchy',
+        analogy: 'Registers = numbers in your head; Cache = sticky note on your monitor; RAM = open textbook on desk; SSD = bookshelf; Cloud = college library across town.',
+      },
+      {
+        code: '1.4',
+        title: 'CPU Registers & Impact of Cache Memory',
+        tag: 'EXAM FAV',
+        summary:
+          '**Special-purpose registers** orchestrate every single instruction, while **Cache** (L1/L2/L3 SRAM) bridges the massive speed gap between a 4 GHz CPU and slower DRAM.',
+        points: [
+          '**Key Registers:** **PC** (*Program Counter* — address of *next* instruction), **IR** (*Instruction Register* — current instruction), **MAR** (*Memory Address Register*), **MDR/MBR** (*Memory Data/Buffer Register*), **AC** (*Accumulator* — ALU results), **SP** (*Stack Pointer*), **PSW/Flags** (Zero, Carry, Sign, Overflow).',
+          '**Cache & Locality of Reference:** Works because programs reuse the same data soon (**temporal locality**) and nearby memory addresses (**spatial locality**).',
+          '**Cache Levels:** **L1** (smallest, KB, fastest, inside each core; split L1i/L1d) → **L2** (MB, per core) → **L3** (tens of MB, shared across cores).',
+          '**Effective Access Time:** $T_{\\text{avg}} = h \\cdot T_c + (1 - h)(T_c + T_m)$ (where $h$ = **hit ratio**, typically $> 95\\%$!).',
+        ],
+        formulas: [
+          { label: 'Average Memory Access Time (AMAT)', expr: String.raw`T_{\text{avg}} = h\,T_{\text{cache}} + (1 - h)\,(T_{\text{cache}} + T_{\text{mem}})` },
+        ],
+        analogy: 'If you keep fetching the same pen from the hostel basement (RAM), you waste hours. Keeping it in your shirt pocket (**cache**) speeds up your whole day 10×!',
+      },
+      {
+        code: '1.5',
+        title: 'Motherboard & Its Components',
+        tag: 'CONCEPT',
+        summary:
+          'The **motherboard (PCB)** is the central backbone connecting every piece of hardware together via copper traces and buses.',
+        points: [
+          '**CPU Socket** (LGA/PGA/AM5), **RAM/DIMM Slots**, **Chipset** (historically Northbridge [fast: CPU/RAM/GPU, now inside CPU] & Southbridge [I/O: USB/SATA/Audio]), **Expansion Slots** (PCIe for GPU/NVMe, M.2), **Storage Ports** (SATA), **BIOS/UEFI Chip** (firmware running POST at boot), **CMOS Battery** (CR2032 coin cell — keeps RTC clock & BIOS settings alive when unplugged!), **ATX Power Connectors** (24-pin + 8-pin CPU), **VRM** (voltage regulator), **Rear I/O** (USB, HDMI, Ethernet RJ-45, audio).',
+        ],
+        analogy: 'The motherboard is Mumbai’s city map of roads, power lines, and highways—every building (CPU, RAM, GPU, SSD) plugs right into its plot!',
+      },
+      {
+        code: '1.6',
+        title: 'The Von Neumann Architecture',
+        tag: 'MUST KNOW',
+        summary:
+          'Proposed by **John von Neumann (1945)**, its revolutionary idea is the **Stored-Program Concept**: both **instructions (code)** and **data** live together in the **exact same read/write memory** and share a **single bus**!',
+        points: [
+          '**Before Von Neumann:** Reprogramming ENIAC meant physically unplugging and rewiring cables! Now you just load a new program into RAM.',
+          '**Sequential execution** driven by the Program Counter (PC).',
+          '**Von Neumann Bottleneck:** Because code and data share ONE bus, the CPU cannot fetch an instruction and read/write data simultaneously → fixed partially by **caches** (L1i + L1d), pipelining, or **Harvard Architecture** (separate buses & memories for code & data, used in microcontrollers/DSPs).',
+        ],
+        diagram: 'von-neumann',
+        analogy: 'Von Neumann bottleneck = a single-lane bridge carrying both instructions and groceries; Harvard architecture builds two parallel bridges!',
+      },
+      {
+        code: '1.7',
+        title: 'Programming Languages, Compiler & Interpreter',
+        tag: 'MUST KNOW',
+        summary:
+          'CPUs *only* understand binary (`0`s and `1`s). Language translators bridge human-friendly code down to raw machine code.',
+        points: [
+          '**Machine Language (1GL):** Pure binary (`10110000 01100001`). Fastest, no translator needed, machine-dependent, nightmare for humans.',
+          '**Assembly Language (2GL):** Mnemonics (`MOV AL, 61h`, `ADD`). Translated by an **Assembler**. Still CPU-dependent.',
+          '**High-Level Language (3GL+):** English/math-like (`C, C++, Java, Python`). Portable, easy to debug; translated by **Compiler** or **Interpreter**.',
+        ],
+        analogy: '**Compiler** = translating an entire Hindi novel into English before handing it over to read fast. **Interpreter** = a live translator interpreting one sentence at a time on stage!',
+      },
+    ],
+    tsos: [
+      {
+        id: 'TSO 1a',
+        statement: 'Classify different types of computers based on application',
+        kind: 'THEORY',
+        conceptHook: 'Classify by **Purpose/Application** (General vs Special-purpose), **Signal/Data** (Analog, Digital, Hybrid), and **Scale/Size** (Super, Mainframe, Mini, Micro) with concrete examples!',
+        steps: [
+          { label: '1. By Purpose / Application & Signal', detail: '- **General-Purpose:** Perform diverse tasks (PCs, laptops, servers, smartphones).\n- **Special-Purpose (Embedded):** Built for one dedicated job (ATM, washing machine, MRI, car ECU, traffic light).\n- **Analog** (continuous signals: speedometer, voltmeter) · **Digital** (discrete binary: PCs, calculators) · **Hybrid** (both! **Hospital ICU ECG monitor**, petrol-pump dispenser, spacecraft flight control).' },
+          { label: '2. By Size & Processing Power', detail: '1. **Supercomputers:** Trillions/quintillions FLOPS — weather forecasting, drug discovery, astrophysics (*PARAM Siddhi-AI, Frontier*).\n2. **Mainframes:** Huge concurrent I/O & reliability — banking, railway/airline reservations (*IBM Z*).\n3. **Minicomputers:** Mid-sized multi-user (10–200 users) — departmental servers, industrial control (*PDP-11, VAX*).\n4. **Microcomputers:** Single microprocessor — desktop, laptop, tablet, smartphone, workstation.' },
+        ],
+        finalAnswer: 'Computers classify by purpose (general/special), data type (analog/digital/hybrid), and size/application (super, mainframe, mini, micro).',
+        tldr: 'Favorite viva example of a **Hybrid computer**: **Hospital ICU ECG machine** (analog heartbeat → digital readout)!',
+      },
+      {
+        id: 'TSO 1b',
+        statement: 'Explain the organization of the CPU and its working process.',
+        kind: 'THEORY',
+        conceptHook: 'Describe the 3 internal CPU blocks (ALU, CU, Registers) + the 4-stage Fetch–Decode–Execute–Store cycle + 3 system buses.',
+        steps: [
+          { label: '1. Internal CPU Organization', detail: '- **ALU (Arithmetic Logic Unit):** Executes arithmetic (`+ − × ÷`) and logical/comparison (`AND, OR, NOT, <, =, >`) ops.\n- **CU (Control Unit):** Coordinates all units via timing & control signals; fetches/decodes instructions (does *not* compute data itself!).\n- **Registers:** High-speed on-chip storage holding current instructions, operands, addresses, and status flags (PC, IR, MAR, MDR, AC, SP).' },
+          { label: '2. Working — The Instruction (Machine) Cycle', detail: '1. **Fetch:** PC sends next instruction address → MAR → RAM returns instruction via data bus → MDR → IR; PC increments (`PC ← PC + 1`).\n2. **Decode:** CU interprets opcode in IR and locates operand addresses.\n3. **Execute:** CU routes operands to ALU (or I/O/memory) to perform the requested operation.\n4. **Store (Write-back):** Result is saved into a register (AC) or back to RAM; cycle repeats billions of times per second!' },
+        ],
+        finalAnswer: 'The CPU (ALU + CU + Registers) runs instructions continuously via the **Fetch → Decode → Execute → Store** cycle across Data, Address, and Control buses.',
+        tldr: 'Draw the 4-box loop: **FETCH → DECODE → EXECUTE → STORE** (driven by PC & CU)!',
+      },
+      {
+        id: 'TSO 1c',
+        statement: 'Illustrate memory architecture and hierarchy in a computer system.',
+        kind: 'THEORY',
+        conceptHook: 'Explain bit/byte/word addressing, primary vs secondary memory, and the 5-tier hierarchy pyramid with its speed–cost–capacity trade-off.',
+        steps: [
+          { label: '1. Memory Architecture & Representation', detail: 'Memory is an array of uniquely **addressed cells** (typically 1 byte = 8 bits each). An $n$-bit address bus accesses $2^n$ locations (e.g. 16-bit → 64 KB). Units: `bit → nibble (4b) → byte (8b) → KB (2^10) → MB (2^20) → GB (2^30) → TB (2^40)`.' },
+          { label: '2. The 5-Tier Hierarchy Pyramid (Top → Bottom)', detail: '1. **CPU Registers:** Bytes–KB, $<1\\text{ ns}$, highest cost/bit (volatile).\n2. **Cache (L1/L2/L3 SRAM):** KB–tens of MB, $1\\text{–}15\\text{ ns}$ (volatile).\n3. **Main Memory (DRAM + ROM):** GBs, $50\\text{–}100\\text{ ns}$ (RAM volatile; ROM non-volatile).\n4. **Secondary Storage (SSD/HDD):** GB–TB, $\\mu\\text{s–ms}$ (non-volatile).\n5. **Tertiary / Offline (Tape, Optical, Cloud):** TB–PB, seconds+ (non-volatile, cheapest/bit).\n*Going down:* **Capacity ↑, Access time ↑, Speed ↓, Cost/bit ↓**.' },
+        ],
+        finalAnswer: 'The memory hierarchy blends small fast expensive SRAM near the CPU with huge cheap non-volatile storage below—delivering near-cache speed at near-disk cost.',
+        tldr: 'Also remember **SRAM** (flip-flops, no refresh → Cache) vs **DRAM** (capacitor, refreshed → RAM)!',
+      },
+      {
+        id: 'TSO 1d',
+        statement: 'Analyze the role of CPU registers and cache memory in system performance.',
+        kind: 'NUMERICAL',
+        problemPrompt: 'Explain the role of registers & cache, and compute **Effective Access Time (EAT)** if cache access is $2\\text{ ns}$, RAM access is $50\\text{ ns}$, and cache hit ratio is **(i) 95%** vs **(ii) 0% (no cache)**.',
+        conceptHook: 'List the core registers, explain temporal/spatial locality, and prove cache’s dramatic speedup numerically!',
+        steps: [
+          { label: '1. Role of Registers & Cache', detail: '- **Registers** eliminate RAM trips entirely for active operands (0–1 cycle latency). Key ones: PC, IR, MAR, MDR, AC, SP, Flags.\n- **Cache** exploits **temporal locality** (reusing recent items, e.g. loop variables) and **spatial locality** (accessing neighboring items, e.g. array elements) to cut average wait stalls.' },
+          { label: '2. Quantitative Performance Proof (AMAT)', detail: 'Using hierarchical access $T_{\\text{avg}} = h T_c + (1 - h)(T_c + T_m)$:\n- **With 95% cache ($h = 0.95$):** $T_{\\text{avg}} = 0.95(2) + 0.05(2 + 50) = 1.9 + 2.6 = \\mathbf{4.5\\text{ ns}}$!\n- **Without cache ($h = 0$):** $T_{\\text{avg}} = \\mathbf{50\\text{ ns}}$.\n- **Speedup:** $50 / 4.5 \\approx \\mathbf{11.1\\times\\text{ faster memory access}}$!' },
+        ],
+        finalAnswer: 'Registers feed the ALU at full clock speed; a 95%-hit cache cuts average access time from **$50\\text{ ns}$ to $4.5\\text{ ns}$** (~11× speedup)!',
+        tldr: 'Cite **Temporal & Spatial Locality** + show the **AMAT formula** for instant topper marks!',
+      },
+      {
+        id: 'TSO 1e',
+        statement: 'Identify motherboard components and their functions.',
+        kind: 'THEORY',
+        conceptHook: 'List 8 essential motherboard parts cleanly in a structured table so every function pops off the page.',
+        steps: [{ label: 'Overview', detail: 'The motherboard (mainboard) is the multi-layer PCB linking CPU, memory, storage, power, and peripherals.' }],
+        table: {
+          caption: 'Key Motherboard Components & Functions',
+          headers: ['Component', 'Primary Function'],
+          rows: [
+            ['**CPU Socket**', 'Mechanically & electrically mounts the processor (e.g. LGA 1700, AM5).'],
+            ['**DIMM (RAM) Slots**', 'Hold volatile DDR4/DDR5 main memory modules (dual/quad channel).'],
+            ['**Chipset**', 'Traffic controller routing data between CPU, RAM, storage, PCIe & I/O ports.'],
+            ['**PCIe & M.2 Slots**', 'High-speed expansion slots for GPUs, Wi-Fi cards, sound cards & NVMe SSDs.'],
+            ['**BIOS / UEFI Chip**', 'Non-volatile flash storing boot firmware; runs POST & loads the OS.'],
+            ['**CMOS Battery**', '3V coin cell powering RTC (real-time clock) & BIOS settings when PC is off.'],
+            ['**SATA Ports**', 'Connect traditional 2.5″ SSDs, HDDs, and optical drives.'],
+            ['**Power Connectors & VRM**', '24-pin ATX + 8-pin EPS deliver DC power; VRM regulates clean low voltage to CPU.'],
+            ['**Rear I/O Panel**', 'External ports: USB, HDMI/DP, Ethernet (RJ-45), 3.5 mm audio jacks.'],
+          ],
+        },
+        finalAnswer: 'Nine core motherboard subsystems interconnect compute, memory, power regulation, firmware boot, storage, and external I/O.',
+        tldr: 'Viva favorite: *Why does your PC remember the date after a power cut?* **CMOS battery!**',
+      },
+      {
+        id: 'TSO 1f',
+        statement: 'Explain the Von Neumann Architecture',
+        kind: 'THEORY',
+        conceptHook: 'State the stored-program concept, explain all 5 blocks & 3 buses, and identify the **Von Neumann bottleneck** (plus how Harvard differs!).',
+        steps: [
+          { label: '1. Core Concept (1945)', detail: 'Both **program instructions** and **data** are encoded in binary and stored in a **single shared main memory**—allowing a computer to switch tasks simply by loading a new program (no physical rewiring!).' },
+          { label: '2. Architecture & Working', detail: 'Consists of **Input**, **CPU** (CU + ALU + Registers), **Single Main Memory**, **Output**, and a **shared system bus** (data, address, control). Instructions execute **sequentially** (unless a branch/jump updates PC) via Fetch–Decode–Execute–Store.' },
+          { label: '3. Von Neumann Bottleneck & Mitigation', detail: 'Because CPU and memory share **one bus** at much lower speed than the CPU, instructions and data compete for bandwidth—limiting throughput (**Von Neumann Bottleneck**). Mitigated by **CPU caches, pipelining, branch prediction**, or **Harvard architecture** (separate instruction & data memories/buses).' },
+        ],
+        finalAnswer: 'Von Neumann = single shared memory + single shared bus + stored-program sequential execution; main drawback is the **Von Neumann bottleneck**.',
+        tldr: 'Always mention **stored-program concept** AND **Von Neumann bottleneck**!',
+      },
+      {
+        id: 'TSO 1g',
+        statement: 'Distinguish between machine language, assembly language, and high-level language.',
+        kind: 'COMPARISON',
+        conceptHook: 'Put 1GL, 2GL, and 3GL side by side across readability, translator, speed, portability, and examples!',
+        steps: [{ label: 'Hierarchy', detail: 'Machine & Assembly are **low-level** (close to hardware); C/Python/Java are **high-level** (close to humans).' }],
+        table: {
+          caption: 'Machine vs Assembly vs High-Level Language',
+          headers: ['Feature', 'Machine (1GL)', 'Assembly (2GL)', 'High-Level (3GL+)'],
+          rows: [
+            ['**Format**', 'Pure binary (`0` & `1`)', 'Mnemonics (`MOV, ADD, JMP`)', 'English & math (`sum = a + b;`)'],
+            ['**Translator Needed**', '**None** (runs directly)', '**Assembler**', '**Compiler** or **Interpreter**'],
+            ['**Execution Speed**', 'Fastest', 'Very fast', 'Fast to moderate (slight overhead)'],
+            ['**Portability**', 'Machine-dependent', 'Machine-dependent', '**Portable** (machine-independent)'],
+            ['**Ease of Debugging**', 'Extremely hard', 'Hard', 'Easy (rich errors & IDEs)'],
+            ['**Memory Efficiency**', 'Highest (direct control)', 'Very high', 'Lower (managed/abstracted)'],
+            ['**Examples**', 'Raw x86/ARM opcodes', 'x86 ASM, ARM ASM, 8085', 'C, C++, Java, Python, Rust'],
+          ],
+        },
+        finalAnswer: 'Moving from 1GL → 2GL → 3GL trades tiny raw hardware control for massive gains in readability, portability, and productivity.',
+        tldr: '1GL = **0/1 (no translator)** · 2GL = **mnemonics (assembler)** · 3GL = **English-like (compiler/interpreter)**.',
+      },
+      {
+        id: 'TSO 1h',
+        statement: 'Differentiate between compiler and interpreter.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare whole-program vs line-by-line translation, executable output, error reporting, speed, memory, and examples.',
+        steps: [{ label: 'Quick Note', detail: 'Both translate High-Level Language (HLL) into machine code—just with completely different workflows!' }],
+        table: {
+          caption: 'Compiler vs Interpreter',
+          headers: ['Basis', 'Compiler', 'Interpreter'],
+          rows: [
+            ['**Translation**', 'Entire source program **all at once**', '**One line/statement at a time**'],
+            ['**Object/Exe File**', 'Generates standalone machine code (`.exe`/`.out`)', 'Does **NOT** save an object file'],
+            ['**Execution Speed**', '**Faster** once compiled', '**Slower** (re-translates every run)'],
+            ['**Error Reporting**', 'Lists **all** syntax errors together at end', 'Stops immediately at the **first** error'],
+            ['**Debugging**', 'Slightly harder (fix batch)', 'Easier (interactive & immediate)'],
+            ['**Memory Usage**', 'Higher (stores intermediate object code)', 'Lower'],
+            ['**Examples**', 'C, C++, Rust, Go (GCC/Clang)', 'Python, Ruby, JS*, PHP *(Note: Java & Python use hybrid bytecode + VM!)*'],
+          ],
+        },
+        finalAnswer: 'Compilers translate the whole file into a fast standalone executable; interpreters execute line by line without saving object code (easier debugging, slower runtime).',
+        tldr: 'C/C++ = **Compiler**; Python = **Interpreter**; Java = **Both** (compiles to `.class` bytecode → JVM interprets/JITs)!',
+      },
+    ],
+    flashcards: [
+      { front: 'What is the **Program Counter (PC)** register?', back: 'Holds the memory address of the **next instruction** to be fetched and executed.' },
+      { front: 'What is the **Von Neumann Bottleneck**?', back: 'Data and instructions share a single memory bus, forcing the CPU to wait because it cannot fetch both simultaneously.' },
+      { front: 'SRAM vs DRAM — which one is used for CPU **Cache**?', back: '**SRAM** (uses flip-flops, super fast, no periodic refreshing needed).' },
+    ],
+    quiz: [
+      {
+        q: 'Which bus in a computer system is **unidirectional** (CPU → Memory/I/O)?',
+        options: ['Data bus', 'Address bus', 'Both', 'Neither'],
+        correct: 1,
+        explain: 'The CPU always *sends* the address out along the address bus; data travels both ways.',
+        roast: 'Data flows both ways; only the CPU picks the address!',
+      },
+      {
+        q: 'Which component keeps the BIOS settings & system clock running when the PC is unplugged?',
+        options: ['SRAM cache', 'CMOS battery', 'Northbridge', 'PCIe slot'],
+        correct: 1,
+        explain: 'The small 3V lithium CMOS coin cell powers the RTC and CMOS RAM.',
+        roast: 'Ever seen a PC reset to 01-Jan-2000? Dead CMOS battery!',
+      },
+    ],
+  },
+
+  /* ==================== UNIT 2 ==================== */
+  {
+    number: 2,
+    code: 'Unit 2.0',
+    title: 'Data Representation',
+    hours: 8,
+    mappedCO: 'CO2',
+    vibe: 'How computers cram negative numbers, emojis & everything else into 0s and 1s.',
+    playground: 'digital-sandbox',
+    concepts: [
+      {
+        code: '2.1',
+        title: 'Data Representation & Number Systems',
+        tag: 'CONCEPT',
+        summary:
+          'Digital electronics only recognize two reliable voltages (LOW = `0`, HIGH = `1`). **Positional number systems** represent values using a **base/radix $r$**: each digit carries weight $r^i$ (and $r^{-1}, r^{-2}, \\dots$ after the radix point!).',
+        points: [
+          '**Binary ($r=2$):** `0, 1`. **Octal ($r=8$):** `0–7`. **Decimal ($r=10$):** `0–9`. **Hex ($r=16$):** `0–9, A–F`.',
+          '**Positional expansion:** $(d_2 d_1 d_0 . d_{-1})_r = d_2 r^2 + d_1 r^1 + d_0 r^0 + d_{-1} r^{-1}$.',
+        ],
+        analogy: 'Humans picked base 10 because we have 10 fingers; computers picked base 2 because a transistor has only 2 states: OFF and ON!',
+      },
+      {
+        code: '2.2',
+        title: 'Decimal ↔ Binary Conversion (Integers & Fractions)',
+        tag: 'MUST KNOW',
+        summary:
+          'Two clean rules—don’t flip the reading order!',
+        points: [
+          '**Decimal → Binary (Integer):** Repeatedly **divide by 2**; read remainders **bottom → top** (MSB first!).',
+          '**Decimal → Binary (Fraction):** Repeatedly **multiply by 2**; record integer part (`0` or `1`); read **top → bottom**!',
+          '**Binary → Decimal:** Multiply each bit by $2^i$ (e.g. `1011.01₂` $= 8+2+1+0.25 = 11.25_{10}$).',
+        ],
+        analogy: 'Integer = divide & read **UP**; Fraction = multiply & read **DOWN**!',
+      },
+      {
+        code: '2.3',
+        title: 'Conversions Among Binary, Octal & Hexadecimal',
+        tag: 'MUST KNOW',
+        summary:
+          'Because $8 = 2^3$ and $16 = 2^4$, **binary is the universal bridge**—never waste time converting through decimal!',
+        points: [
+          '**Binary ↔ Octal:** Group bits in **3s** outward from the radix point (`101 110 . 110₂ = 56.6₈`).',
+          '**Binary ↔ Hex:** Group bits in **4s** outward from the radix point (`1111 0101₂ = F5₁₆`).',
+          '**Octal ↔ Hex:** Octal → 3-bit Binary → re-group in 4s → Hex!',
+        ],
+        analogy: 'Converting Octal ↔ Hex via Decimal is taking a flight from Patna to Kolkata via Delhi. Go straight through Binary!',
+      },
+      {
+        code: '2.4',
+        title: 'Binary Arithmetic (Addition & Subtraction)',
+        tag: 'EXAM FAV',
+        summary:
+          'Direct addition uses carry (`1+1 = 0 carry 1`); direct subtraction uses borrow (`0−1 = 1 borrow 1` from the next higher bit, borrowing value `2`).',
+        points: [
+          '**Addition:** `0+0=0`, `0+1=1`, `1+0=1`, `1+1=10`, `1+1+1=11`.',
+          '**Subtraction:** `0−0=0`, `1−0=1`, `1−1=0`, **`0−1=1` (borrow `1`)**.',
+        ],
+        analogy: 'In decimal, borrowing 1 gives you 10; in binary, borrowing 1 gives you 2 (`10₂`)!',
+      },
+      {
+        code: '2.5',
+        title: 'Signed Representation: 1’s Complement',
+        tag: 'EXAM FAV',
+        summary:
+          'MSB (leftmost bit) is the **sign bit** (`0` = $+$, `1` = $-$). To negate in **1’s complement**, **flip every single bit** (`0 ↔ 1`)!',
+        points: [
+          '**$n$-bit range:** $-(2^{n-1} - 1)$ to $+(2^{n-1} - 1)$ *(8-bit: **$-127$ to $+127$**)*. ',
+          '**Two flaws:** (1) Has **two zeros** (`+0 = 00000000`, `-0 = 11111111`)! (2) Addition requires an extra **end-around carry (EAC)** step (add any overflow carry back into LSB!).',
+        ],
+        analogy: 'Having `+0` and `-0` is like keeping two separate lockers for "empty". Annoying!',
+      },
+      {
+        code: '2.6',
+        title: 'Signed Representation: 2’s Complement',
+        tag: 'MUST KNOW',
+        summary:
+          'The **universal standard** in EVERY modern CPU! **2’s complement = (1’s complement) + 1** *(shortcut: scan right-to-left, copy bits up to and including the **first `1`**, then flip all remaining bits!)*.',
+        points: [
+          '**$n$-bit range:** **$-2^{n-1}$ to $+(2^{n-1} - 1)$** *(8-bit: **$-128$ to $+127$**)*. ',
+          '**Two huge wins:** (1) **Unique zero** (`00000000`)! (2) **Subtraction becomes pure addition**: $A - B = A + (\\text{2’s comp of } B)$ — **discard** any final end-carry! (If no carry & using unsigned magnitudes → result is negative, in 2’s complement form!)',
+          '**Signed overflow:** Occurs when adding two **same-sign** numbers produces the **opposite sign** (equivalently, carry-into-MSB $\\neq$ carry-out-of-MSB)!',
+        ],
+        analogy: 'Thanks to 2’s complement, your CPU doesn’t even need a separate subtractor circuit—one adder does both `+` and `−`!',
+      },
+      {
+        code: '2.7',
+        title: 'ASCII, Unicode & Data Representation in Memory',
+        tag: 'MUST KNOW',
+        summary:
+          'How do you store the letter `' + 'A' + '` or `' + 'नमस्ते' + '` or `' + '🔥' + '` in binary? **Character encoding tables!**',
+        points: [
+          '**ASCII (7-bit):** $2^7 = 128$ chars (`' + '0' + '` = 48, **`' + 'A' + '` = 65**, **`' + 'a' + '` = 97**, space = 32, control 0–31). Extended ASCII uses 8 bits (256 chars). English-only!',
+          '**Unicode (UTF-8 / UTF-16 / UTF-32):** Universal standard encoding **150,000+ characters** across *every* world script (Devanagari/Hindi, Tamil, Arabic, Chinese, math symbols, emojis!). **UTF-8** is variable-length (1–4 bytes) and **100% backward-compatible with ASCII** (powers ~98% of the web!).',
+          '**Other data in memory:** Integers (2’s comp), Floats (**IEEE 754** — sign + exponent + mantissa), Images (pixels + RGB bytes), Audio (PCM sampled amplitudes), **Endianness** (Big-endian stores MSB at lowest address; Little-endian [x86/ARM] stores LSB at lowest address!).',
+        ],
+        analogy: 'Notice `' + 'a' + '` (97) − `' + 'A' + '` (65) = **32** ($2^5$) — toggling uppercase ↔ lowercase in ASCII literally flips **one single bit**!',
+      },
+    ],
+    tsos: [
+      {
+        id: 'TSO 2a',
+        statement: 'Explain the fundamentals of data and its representation in computers.',
+        kind: 'THEORY',
+        conceptHook: 'Define data vs information, why binary dominates, and outline how numbers, text, images, and sound all reduce to bit patterns.',
+        steps: [
+          { label: '1. Data, Information & Why Binary?', detail: '**Data** = raw unprocessed facts; **Information** = processed meaningful data. Computers use **binary (`0`/`1`)** because two-state electronic switches (transistors) are simple, cheap, fast, and **highly immune to electrical noise** (a slightly noisy 4.7 V still cleanly reads as `1`!).' },
+          { label: '2. Encoding All 4 Media Types', detail: '- **Numbers:** Unsigned binary, signed 2’s complement, IEEE-754 floating-point.\n- **Text:** Numeric code points via **ASCII** or **Unicode (UTF-8)**.\n- **Images:** Grid of **pixels**, each storing RGB color intensities (24-bit true color = 16.7M colors).\n- **Audio:** Analog wave **sampled & quantized** into binary integers (e.g. 44.1 kHz, 16-bit).' },
+        ],
+        finalAnswer: 'All digital data reduces to noise-immune binary bit patterns interpreted by context (positional integers, IEEE-754, ASCII/Unicode, RGB pixels, PCM audio).',
+        tldr: 'The *exact same* byte `01000001` can mean `65` (int) or `' + 'A' + '` (ASCII)—**type/context** decides!',
+      },
+      {
+        id: 'TSO 2b',
+        statement: 'Convert numbers between decimal and binary systems.',
+        kind: 'NUMERICAL',
+        problemPrompt: '**(a)** Convert $(43.625)_{10}$ to binary. **(b)** Convert $(11010.101)_2$ to decimal.',
+        conceptHook: 'Split into integer part (divide by 2, read UP) and fraction part (multiply by 2, read DOWN).',
+        steps: [
+          { label: '(a) $(43.625)_{10} \\to$ Binary', detail: '- **Integer `43`:** $43\\div 2 = 21\\text{ r }1$; $21\\div 2 = 10\\text{ r }1$; $10\\div 2 = 5\\text{ r }0$; $5\\div 2 = 2\\text{ r }1$; $2\\div 2 = 1\\text{ r }0$; $1\\div 2 = 0\\text{ r }1$. Reading bottom→top: **`101011₂`**.\n- **Fraction `0.625`:** $0.625\\times 2 = \\mathbf{1}.25$; $0.25\\times 2 = \\mathbf{0}.50$; $0.50\\times 2 = \\mathbf{1}.00$. Reading top→bottom: **`.101₂`**.\n- Combine: **$(101011.101)_2$**.' },
+          { label: '(b) $(11010.101)_2 \\to$ Decimal', detail: '$$1(2^4) + 1(2^3) + 0(2^2) + 1(2^1) + 0(2^0) + 1(2^{-1}) + 0(2^{-2}) + 1(2^{-3})$$\n$$= 16 + 8 + 0 + 2 + 0 + 0.5 + 0 + 0.125 = \\mathbf{(26.625)_{10}}$$' },
+        ],
+        finalAnswer: '**(a)** $(101011.101)_2$; $\\;$ **(b)** $(26.625)_{10}$.',
+        tldr: 'Memorize key binary fractions: `.1 = 0.5`, `.01 = 0.25`, `.001 = 0.125`, `.101 = 0.625`, `.11 = 0.75`!',
+      },
+      {
+        id: 'TSO 2c',
+        statement: 'Convert numbers among binary, octal, and hexadecimal systems.',
+        kind: 'NUMERICAL',
+        problemPrompt: '**(a)** Convert $(1011101.1101)_2$ to Octal & Hex. **(b)** Convert $(7A3)_{16}$ to Octal. **(c)** Convert $(345)_8$ to Hex.',
+        conceptHook: 'Use 3-bit groups for Octal and 4-bit groups for Hex (pad zeros outward away from the dot!).',
+        steps: [
+          { label: '(a) Binary → Octal & Hex', detail: '- **Octal (3-bit):** `001 011 101 . 110 100` → **$(135.64)_8$**.\n- **Hex (4-bit):** `0101 1101 . 1101` → **$(5D.D)_{16}$**.' },
+          { label: '(b) $(7A3)_{16} \\to$ Octal', detail: 'Expand to 4-bit binary: `0111 1010 0011`. Re-group in 3s: `011 110 100 011` → **$(3643)_8$**.' },
+          { label: '(c) $(345)_8 \\to$ Hex', detail: 'Expand to 3-bit binary: `011 100 101`. Re-group in 4s (from right): `0 1110 0101` → $E, 5 =$ **$(E5)_{16}$**.' },
+        ],
+        finalAnswer: '**(a)** $(135.64)_8 = (5D.D)_{16}$; **(b)** $(3643)_8$; **(c)** $(E5)_{16}$.',
+        tldr: 'Pad leading zeros on the **left** of the integer and trailing zeros on the **right** of the fraction!',
+      },
+      {
+        id: 'TSO 2d',
+        statement: 'Perform binary arithmetic operations.',
+        kind: 'NUMERICAL',
+        problemPrompt: 'Perform **(a)** $(101101)_2 + (11011)_2$ and **(b)** $(10100)_2 - (1011)_2$ directly (verify in decimal).',
+        conceptHook: 'Track carries and borrows carefully column by column from right to left!',
+        steps: [
+          { label: '(a) Binary Addition', detail: '`101101` ($45$) + `011011` ($27$):\n- Col 0: `1+1 = 0` (c1); Col 1: `0+1+1 = 0` (c1); Col 2: `1+0+1 = 0` (c1); Col 3: `1+1+1 = 1` (c1); Col 4: `0+1+1 = 0` (c1); Col 5: `1+0+1 = 10`.\n- Result: **$(1001000)_2$** *(Check: $64 + 8 = 72 = 45 + 27$ ✓)*.' },
+          { label: '(b) Binary Subtraction (Direct Borrow)', detail: '`10100` ($20$) − `01011` ($11$):\n- Borrow across zeros: `10100 − 01011 = 01001` = **$(1001)_2$** *(Check: $8 + 1 = 9 = 20 - 11$ ✓)*.' },
+        ],
+        finalAnswer: '**(a)** $(1001000)_2 = 72_{10}$; $\\;$ **(b)** $(1001)_2 = 9_{10}$.',
+        tldr: 'Always sanity-check your answer in decimal on the margin!',
+      },
+      {
+        id: 'TSO 2e',
+        statement: 'Differentiate signed number representations.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare Sign-Magnitude, 1’s Complement, and 2’s Complement in one sharp table using $-5$ in 8-bit!',
+        steps: [{ label: 'Quick Note', detail: 'For **positive** numbers (like $+5 = 00000101$), all three systems look **identical**! Only negative numbers differ.' }],
+        table: {
+          caption: 'Signed Integer Representations (n-bit, Example: −5 in 8-bit)',
+          headers: ['Feature', 'Sign-Magnitude', '1’s Complement', '2’s Complement'],
+          rows: [
+            ['**How to form `−X`**', 'Flip MSB to `1`', 'Flip **all** bits', 'Flip all bits, then **add 1**'],
+            ['**`−5` in 8-bit**', '`1000 0101`', '`1111 1010`', '`1111 1011`'],
+            ['**Representation of `0`**', '**Two** (`+0`, `−0`)', '**Two** (`00000000`, `11111111`)', '**Unique (`00000000`)!**'],
+            ['**$n$-bit Range**', '$\\pm(2^{n-1}-1)$', '$\\pm(2^{n-1}-1)$', '**$-2^{n-1}$ to $+(2^{n-1}-1)$**'],
+            ['**8-bit Range**', '$-127$ to $+127$', '$-127$ to $+127$', '**$-128$ to $+127$**'],
+            ['**Hardware Arithmetic**', 'Needs sign check + subtractor', 'Needs end-around carry', '**Simplest** (discard carry!)'],
+          ],
+        },
+        finalAnswer: '2’s complement wins on every metric: unique zero, one extra negative number ($-128$), and simplest unified adder/subtractor hardware.',
+        tldr: 'In 8-bit 2’s complement, `−128 = 1000 0000` (has no `+128` counterpart)!',
+      },
+      {
+        id: 'TSO 2f',
+        statement: 'Perform signed number arithmetic.',
+        kind: 'NUMERICAL',
+        problemPrompt: 'Using **8-bit 2’s complement**, compute **(a)** $(+25) - (+13)$ and **(b)** $(+13) - (+25)$.',
+        conceptHook: 'Rewrite subtraction as $A + (-B)$, add in 8 bits, and check the end carry & sign bit!',
+        steps: [
+          { label: 'Encode Magnitudes in 8 Bits', detail: '- $+25 = 0001\\,1001$; $\\;+13 = 0000\\,1101$.\n- $-13$ (2’s comp): flip `1111 0010` $+ 1 =$ **`1111 0011`**.\n- $-25$ (2’s comp): flip `1110 0110` $+ 1 =$ **`1110 0111`**.' },
+          { label: '(a) $(+25) + (-13)$', detail: '`0001 1001` + `1111 0011` = **`[1]` `0000 1100`**.\n**Discard** the end-carry `1`! MSB is `0` (positive) → `0000 1100` = **$(+12)_{10}$**. ✓' },
+          { label: '(b) $(+13) + (-25)$', detail: '`0000 1101` + `1110 0111` = **`1111 0100`** (no end-carry).\nMSB is `1` → result is **negative** in 2’s complement! Take 2’s comp to read magnitude: flip `0000 1011` $+ 1 = 0000\\,1100 = 12$ → **$(-12)_{10}$**. ✓' },
+        ],
+        finalAnswer: '**(a)** `0000 1100` $= +12$; $\\;$ **(b)** `1111 0100` $= -12$.',
+        tldr: 'In **2’s comp**: carry out → **drop it**! (In **1’s comp**: carry out → **add it back to LSB**!)',
+      },
+      {
+        id: 'TSO 2g',
+        statement: 'Interpret character encoding schemes such as ASCII and Unicode.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare ASCII (7/8-bit) vs Unicode (UTF-8/16/32) and demonstrate decoding a quick ASCII word!',
+        steps: [
+          { label: 'Example Decode', detail: 'In ASCII: `H = 72 (01001000)`, `i = 105 (01101001)`. So `"Hi"` stores as 2 bytes: `01001000 01101001` (`0x48 0x69`). In UTF-8, `"Hi"` is **identical**, while Hindi `' + 'अ' + '` (`U+0905`) takes 3 bytes (`E0 A4 85`)!' },
+        ],
+        table: {
+          caption: 'ASCII vs Unicode',
+          headers: ['Feature', 'ASCII', 'Unicode (UTF-8 / 16 / 32)'],
+          rows: [
+            ['**Bit Width**', '7-bit (Extended: 8-bit)', '8 to 32 bits (variable in UTF-8/16; fixed 32-bit in UTF-32)'],
+            ['**Characters**', '128 (Extended: 256)', '**1,114,112 code points** (150,000+ assigned)'],
+            ['**Languages**', 'English letters, digits, basic symbols', 'All world scripts + math + emojis'],
+            ['**Memory/Char**', '1 byte (compact)', 'UTF-8: 1 byte (ASCII), 2–4 bytes (other scripts)'],
+            ['**Compatibility**', 'Legacy standard', 'UTF-8 is 100% backward-compatible with ASCII'],
+          ],
+        },
+        finalAnswer: 'ASCII covers 128 English characters; Unicode (especially UTF-8) encodes every global language while staying backward-compatible with ASCII.',
+        tldr: 'Memorize 3 ASCII anchors: **`0` = 48**, **`A` = 65**, **`a` = 97**, **`space` = 32**!',
+      },
+      {
+        id: 'TSO 2h',
+        statement: 'Illustrate data representation in computer memory.',
+        kind: 'APPLICATION',
+        conceptHook: 'Show byte-addressable RAM storing an integer (Big vs Little Endian), an IEEE-754 float, and a null-terminated string!',
+        steps: [
+          { label: '1. Integers & Endianness (32-bit `0x12345678`)', detail: 'Stored across 4 consecutive byte addresses `0x1000–0x1003`:\n- **Big-Endian (network/SPARC):** `1000: 12 | 1001: 34 | 1002: 56 | 1003: 78` (MSB first).\n- **Little-Endian (x86/most ARM):** `1000: 78 | 1001: 56 | 1002: 34 | 1003: 12` (LSB first).' },
+          { label: '2. Strings, Floats & Alignment', detail: '- **C String `"CAT"`:** 4 contiguous ASCII bytes including null terminator: `0x43 (' + 'C' + ') | 0x41 (' + 'A' + ') | 0x54 (' + 'T' + ') | 0x00 (' + '\\0' + ')`.\n- **IEEE-754 Single Float (32-bit):** `1-bit Sign | 8-bit Biased Exponent (bias 127) | 23-bit Mantissa` → $(-1)^S \\times (1.M) \\times 2^{E - 127}$.\n- **Alignment:** CPUs fetch 4-byte `int`s faster at addresses divisible by 4 (compilers insert padding bytes in C `struct`s!).' },
+        ],
+        finalAnswer: 'RAM is byte-addressable: ints use 2’s complement (little/big endian), floats use IEEE-754 (sign-exp-mantissa), and strings store sequential ASCII/UTF-8 bytes.',
+        tldr: 'IEEE-754 32-bit split: **1 – 8 – 23** (sign, exponent with bias 127, mantissa)!',
+      },
+    ],
+    flashcards: [
+      { front: 'What is the 8-bit **2’s complement** signed range?', back: '**$-128$ to $+127$** (i.e. $-2^7$ to $2^7 - 1$).' },
+      { front: 'ASCII codes for `' + '0' + '`, `' + 'A' + '`, and `' + 'a' + '`?', back: '`' + '0' + '` = **48**, `' + 'A' + '` = **65**, `' + 'a' + '` = **97**.' },
+      { front: 'What is the shortcut to find the 2’s complement of a binary number?', back: 'Scan right-to-left: keep bits up to and including the **first `1`**, then **flip** all remaining bits to the left!' },
+    ],
+    quiz: [
+      {
+        q: 'In 4-bit 2’s complement, the binary pattern `1000` represents:',
+        options: ['$+8$', '$-8$', '$-7$', '$-0$'],
+        correct: 1,
+        explain: '4-bit 2’s complement ranges from $-8$ to $+7$; `1000` is $-8$.',
+        roast: 'MSB weight in 4-bit 2’s complement is $-2^3 = -8$!',
+      },
+      {
+        q: 'Convert $(110110)_2$ to hexadecimal:',
+        options: ['`36`', '`66`', '`3A`', '`26`'],
+        correct: 0,
+        explain: 'Pad & group in 4s: `0011 0110` = `3` and `6` → `0x36`.',
+        roast: '`66` is octal (3-bit groups)! Hex uses 4-bit groups → `36`!',
+      },
+    ],
+  },
+
+  /* ==================== UNIT 3 ==================== */
+  {
+    number: 3,
+    code: 'Unit 3.0',
+    title: 'Computer Software & Operating Systems',
+    hours: 9,
+    mappedCO: 'CO3',
+    vibe: 'The OS is the overworked hostel warden juggling processes, RAM & files.',
+    concepts: [
+      {
+        code: '3.1',
+        title: 'Introduction & Types of Software',
+        tag: 'CONCEPT',
+        summary:
+          '**Software** is the intangible set of instructions telling hardware what to do. Two main families: **System Software** (runs & manages the computer) and **Application Software** (solves user tasks). *(Plus Firmware & Utility software!)*',
+        points: [
+          'Hardware without software is just an expensive paperweight; software without hardware is an unrunnable poem.',
+          'Also classified by license: **Proprietary** (Windows, MS Office), **Open-Source** (Linux, VLC, Blender), **Freeware**, **Shareware**.',
+        ],
+        analogy: 'Hardware is a guitar; software is the sheet music & player.',
+      },
+      {
+        code: '3.2',
+        title: 'System Software',
+        tag: 'CONCEPT',
+        summary:
+          'Close-to-hardware foundation that keeps the machine alive and gives apps a safe playground.',
+        points: [
+          '**1. Operating System (OS):** Core manager (Windows, Linux, macOS, Android, iOS).',
+          '**2. Language Translators:** Assemblers, compilers, interpreters, linkers, loaders.',
+          '**3. Device Drivers:** Translators allowing the OS to talk to specific hardware (GPU, printer, Wi-Fi card).',
+          '**4. Utility Software:** Maintenance tools (antivirus, disk cleanup/defragmenter, backup, compression like 7-Zip).',
+          '**5. Firmware:** BIOS/UEFI baked into ROM.',
+        ],
+        analogy: 'A **device driver** is a diplomat fluent in both Windows and your printer’s weird dialect.',
+      },
+      {
+        code: '3.3',
+        title: 'Application Software',
+        tag: 'CONCEPT',
+        summary:
+          'Software built directly for **end users** to write documents, browse, code, edit, or game.',
+        points: [
+          '**General-Purpose (Off-the-shelf):** Word processors (Word), spreadsheets (Excel), browsers (Chrome), media players (VLC), IDEs (VS Code).',
+          '**Special-Purpose / Domain-Specific:** AutoCAD, Tally, MATLAB, Photoshop, hospital billing, banking apps.',
+          '**Custom / Bespoke Software:** Tailored for one organization (e.g. university ERP portal, IRCTC).',
+          '**Distribution:** Desktop, Mobile, Web/SaaS (Google Docs, Figma).',
+        ],
+        analogy: 'System software maintains the kitchen; application software is the recipe you actually cook for dinner.',
+      },
+      {
+        code: '3.4',
+        title: 'Operating System & Its Objectives',
+        tag: 'MUST KNOW',
+        summary:
+          'An **OS** is the intermediary between the user/apps and computer hardware. Its **3 core objectives** are **Convenience** (easy to use), **Efficiency** (maximize CPU/RAM/I/O utilization), and **Ability to Evolve** (easy updates & security).',
+        points: [
+          '**Kernel:** The always-in-RAM heart of the OS executing privileged hardware operations.',
+          '**Core services:** Program execution, I/O operations, file management, networking, protection & security, resource allocation, error detection, accounting.',
+        ],
+        analogy: 'Without an OS, writing `"Hello"` to the screen would require manually poking raw GPU pixel registers!',
+      },
+      {
+        code: '3.5',
+        title: 'Types of Operating Systems',
+        tag: 'MUST KNOW',
+        summary:
+          'Different workloads demand different OS flavors:',
+        points: [
+          '**Batch OS:** Groups similar jobs onto punch cards/tape (no direct user interaction; payroll, bank statements). CPU idles during I/O.',
+          '**Multiprogramming / Multitasking (Time-Sharing) OS:** Rapidly switches CPU across users/apps using tiny **time slices (quanta)** → feels simultaneous! (Linux, Windows, macOS).',
+          '**Distributed OS:** Multiple networked computers pooled to act like **one single system** (high fault tolerance, resource sharing; e.g. LOCUS, Amoeba, cloud clusters).',
+          '**Real-Time OS (RTOS):** Guaranteed strict **deadlines**! **Hard RTOS** (missing deadline = disaster: airbags, pacemaker, missile guidance, aircraft control — VxWorks, FreeRTOS) vs **Soft RTOS** (minor glitch acceptable: video streaming, VR).',
+        ],
+        analogy: 'If Windows lags 2 seconds, you sigh. If an **airbag Hard RTOS** lags 2 seconds, you’re in trouble!',
+      },
+      {
+        code: '3.6',
+        title: 'Process & Memory Management',
+        tag: 'MUST KNOW',
+        summary:
+          'A **program** is passive code on disk; a **process** is an *active program in execution* (tracked by a **PCB — Process Control Block**).',
+        points: [
+          '**5 Process States:** `New → Ready → Running → Terminated` (plus `Waiting/Blocked` during I/O!).',
+          '**CPU Scheduling:** **FCFS** (FIFO, convoy effect), **SJF** (shortest job first — min avg wait), **Priority** (risk of starvation → fixed by *aging*), **Round Robin** (fixed time quantum — best for time-sharing!).',
+          '**Context Switch:** Saving one process’s PCB & loading another’s (pure overhead, kept super fast!).',
+          '**Memory Management:** Contiguous (fixed/variable partitioning → *internal/external fragmentation*) vs Non-contiguous (**Paging** — fixed-size pages/frames, kills external fragmentation; **Segmentation** — logical code/data/stack chunks; **Virtual Memory** — run apps larger than RAM using disk swap + demand paging!).',
+        ],
+        analogy: 'Virtual memory is juggling 10 books on a desk that only fits 4—you keep the 4 open pages on the desk (RAM) and swap the rest to your backpack (SSD)!',
+      },
+      {
+        code: '3.7',
+        title: 'User Interface: CLI vs GUI',
+        tag: 'EXAM FAV',
+        summary:
+          '**CLI** (Bash, PowerShell, CMD) uses typed text commands; **GUI** (Windows Explorer, macOS, GNOME) uses **WIMP** (*Windows, Icons, Menus, Pointer*).',
+        points: [
+          'CLI = tiny RAM, super fast for experts, **scriptable/automatable**, works over SSH, steeper learning curve.',
+          'GUI = intuitive for beginners, visual multitasking, discoverable, heavier RAM/CPU, harder to batch-automate.',
+        ],
+        analogy: 'CLI is ordering straight from a fast chef in shorthand; GUI is pointing at pictures on a colorful menu.',
+      },
+      {
+        code: '3.8',
+        title: 'File System Basics (Windows, Linux, macOS)',
+        tag: 'EXAM FAV',
+        summary:
+          'A **file system** organizes raw disk blocks into named **files** and hierarchical **directories (folders)** with metadata (size, timestamps, owner, permissions).',
+        points: [
+          '**Windows:** Drive-letter trees (`C:\\Users\\...`), backslashes `\\`, case-insensitive, **NTFS** (journaling, encryption, permissions) & FAT32/exFAT.',
+          '**Linux:** Single unified root **`/`** (`/home`, `/etc`, `/bin`, `/var`, `/dev` — *everything is a file!*), forward slashes `/`, **case-sensitive**, **ext4** / Btrfs / XFS, `rwx` permissions (user/group/other).',
+          '**macOS:** UNIX-based single root `/` (`/Users`, `/Applications`), **APFS** (Apple File System — SSD-optimized, snapshots, fast cloning, encryption).',
+        ],
+        analogy: 'Windows gives every partition its own tree (`C:\\`, `D:\\`); Linux & macOS graft every drive as a branch onto one giant tree rooted at `/`!',
+      },
+    ],
+    tsos: [
+      {
+        id: 'TSO 3a',
+        statement: 'Explain the concept and types of computer software.',
+        kind: 'THEORY',
+        conceptHook: 'Define software, draw the two-branch tree (System vs Application + sub-types), and note licensing tiers briefly.',
+        steps: [
+          { label: 'Definition & Core Hierarchy', detail: '**Software** is a structured collection of executable programs, libraries, and documentation guiding hardware.\n1. **System Software:** OS, device drivers, language translators, utilities, firmware — manages hardware resources & runs applications.\n2. **Application Software:** General-purpose (Word, Chrome), special-purpose (AutoCAD, Tally), custom/bespoke (ERP), web/mobile apps — serves end users directly.\n3. *(By License)*: Proprietary, Open-Source (FOSS), Freeware, Shareware.' },
+        ],
+        finalAnswer: 'Software divides primarily into **System Software** (infrastructure) and **Application Software** (user-facing tasks), plus licensing categories.',
+        tldr: 'Draw the tree diagram: `Software → System (OS, Drivers, Translators, Utilities) | Application (General, Specific, Custom)`.',
+      },
+      {
+        id: 'TSO 3b',
+        statement: 'Describe components of system software.',
+        kind: 'THEORY',
+        conceptHook: 'Detail all 5 components (OS, Translators, Drivers, Utilities, Firmware) with crisp real-world examples.',
+        steps: [
+          { label: 'The 5 Components', detail: '1. **Operating System:** Master controller managing CPU, RAM, files, I/O & UI (Linux, Windows).\n2. **Language Processors / Translators:** Convert code to machine language — Assembler, Compiler, Interpreter (plus Linker & Loader).\n3. **Device Drivers:** Hardware-specific bridges enabling the OS to control GPUs, printers, keyboards, NICs.\n4. **Utility Programs:** Optimize & protect the system — antivirus, disk cleanup/defragmenter, backup, file archivers, Task Manager.\n5. **Firmware:** Low-level ROM software (BIOS/UEFI) that initializes hardware via POST & boots the OS.' },
+        ],
+        finalAnswer: 'Five pillars of system software: **OS, Language Translators, Device Drivers, Utilities, and Firmware**.',
+        tldr: 'Don’t forget **Linker** (joins object files/libraries) & **Loader** (loads `.exe` into RAM)!',
+      },
+      {
+        id: 'TSO 3c',
+        statement: 'Classify application software based on usage.',
+        kind: 'COMPARISON',
+        conceptHook: 'Group cleanly by usage & customization (General-purpose, Special-purpose, Custom, Productivity/Multimedia/Educational/Enterprise/Web).',
+        steps: [{ label: 'Classification', detail: 'Below maps every major application category to its real-world usage & examples.' }],
+        table: {
+          caption: 'Classification of Application Software by Usage',
+          headers: ['Category', 'Purpose / Usage', 'Examples'],
+          rows: [
+            ['**Productivity / General**', 'Everyday writing, sheets, slides, notes', 'MS Office, LibreOffice, Google Docs, Notion'],
+            ['**Web & Communication**', 'Browsing, email, chat, video calls', 'Chrome, Firefox, Gmail, WhatsApp, Zoom'],
+            ['**Multimedia & Graphics**', 'Image/video/audio creation & playback', 'Photoshop, Blender, Premiere, VLC, Figma'],
+            ['**Database (DBMS)**', 'Storing, querying structured records', 'MySQL, PostgreSQL, Oracle, MongoDB'],
+            ['**Educational & Scientific**', 'Simulation, CAD, math, learning', 'MATLAB, AutoCAD, GeoGebra, Duolingo'],
+            ['**Enterprise / Custom**', 'Org-specific billing, ERP, reservations', 'Tally, SAP, IRCTC, college ERP'],
+          ],
+        },
+        finalAnswer: 'Application software ranges from general-purpose off-the-shelf suites to domain-specific and bespoke enterprise software.',
+        tldr: 'Also tag the 3 scope tiers: **General-purpose**, **Special-purpose**, and **Custom (Bespoke)**!',
+      },
+      {
+        id: 'TSO 3d',
+        statement: 'Explain objectives of an operating system.',
+        kind: 'THEORY',
+        conceptHook: 'Lead with the famous **3 primary objectives** (Convenience, Efficiency, Ability to Evolve), followed by key operational goals (security, abstraction, fairness).',
+        steps: [
+          { label: '1. Three Core Objectives', detail: '1. **Convenience:** Makes the computer user-friendly via GUI/CLI and hides ugly hardware details (**abstraction**).\n2. **Efficiency:** Maximizes utilization of CPU, RAM, disk, and I/O devices—minimizing idle time and turnaround time.\n3. **Ability to Evolve:** Modular design allowing new hardware drivers, patches, security updates, and OS services without breaking existing programs.' },
+          { label: '2. Supporting Goals', detail: '**Resource Sharing & Fairness** (no process starves), **Protection & Security** (isolates user memory; passwords/permissions), **Reliability & Error Recovery**, and **Multitasking/Throughput**.' },
+        ],
+        finalAnswer: 'An OS exists to deliver **Convenience, Efficiency, and Ability to Evolve** (plus security, abstraction, and fairness).',
+        tldr: 'Remember **C-E-E**: **Convenience, Efficiency, Evolvability** (straight from Silberschatz/Stallings!).',
+      },
+      {
+        id: 'TSO 3e',
+        statement: 'Compare operating system types for specific applications.',
+        kind: 'COMPARISON',
+        conceptHook: 'Put Batch, Time-Sharing, Distributed, and Real-Time OS in one clean comparison table with ideal target applications!',
+        steps: [{ label: 'Selection Rule', detail: 'Pick OS by **interactivity, deadline strictness, and machine count**.' }],
+        table: {
+          caption: 'Comparison of Operating System Types',
+          headers: ['OS Type', 'Key Mechanism', 'Pros / Cons', 'Best Application'],
+          rows: [
+            ['**Batch OS**', 'Groups offline jobs; runs sequentially (no user I/O)', 'High bulk throughput; hard to debug, CPU idle on I/O', 'Payroll, monthly bank statements, billing'],
+            ['**Time-Sharing**', 'CPU rapidly switches via tiny time slices (quanta)', 'Fast response, multi-user; context-switch overhead', 'Desktops, Linux/Windows, shared servers'],
+            ['**Distributed OS**', 'Multiple networked nodes act as 1 unified system', 'Scalable, fault-tolerant; complex network sync', 'Cloud clusters, banking grids, HPC'],
+            ['**Hard RTOS**', 'Deterministic scheduling; **zero** missed deadlines', 'Ultra-reliable; costly, limited multitasking', 'Airbags, pacemakers, avionics, robots'],
+            ['**Soft RTOS**', 'Prioritizes deadlines; rare slight delay tolerable', 'Balanced cost & speed', 'Video streaming, gaming, VoIP, VR'],
+          ],
+        },
+        finalAnswer: 'Batch suits offline bulk jobs; Time-Sharing suits interactive PCs; Distributed suits fault-tolerant clusters; RTOS suits strict-deadline embedded systems.',
+        tldr: 'Always split RTOS into **Hard** (pacemaker/airbag) vs **Soft** (YouTube live stream)!',
+      },
+      {
+        id: 'TSO 3f',
+        statement: 'Analyze process and memory management techniques.',
+        kind: 'THEORY',
+        conceptHook: 'Pair the 5-state process lifecycle + scheduling algorithms with contiguous vs paging/segmentation/virtual memory!',
+        steps: [
+          { label: '1. Process Management', detail: '- **Process** = program in execution, tracked by its **PCB** (PID, state, PC, registers, memory limits, open files).\n- **5-State Model:** `New → Ready ↔ Running → Terminated` (+ `Running → Waiting → Ready` for I/O).\n- **Scheduling:** **FCFS** (simple, convoy effect), **SJF** (optimal avg waiting time, needs burst estimate), **Priority** (urgent tasks first; *aging* prevents starvation), **Round Robin** (fair time quantum $q$ for interactive apps).\n- **Synchronization & Deadlock:** Prevents race conditions (locks/semaphores) and deadlocks (4 Coffman conditions).' },
+          { label: '2. Memory Management', detail: '- **Contiguous Allocation:** Whole process fits in one block (fixed partitions → *internal fragmentation*; variable partitions → *external fragmentation*, needs compaction).\n- **Paging:** Splits process into fixed-size **pages** and RAM into equal **frames** (mapped via **page table**). Eliminates external fragmentation!\n- **Segmentation:** Splits into logical variable-size units (code, heap, stack, functions).\n- **Virtual Memory (Demand Paging):** Loads only active pages into RAM; swaps others to disk (page fault brings missing page in; replaced via FIFO/LRU).' },
+        ],
+        finalAnswer: 'Process management maximizes CPU fairness/throughput via PCB, states & scheduling; memory management maximizes RAM use via paging, segmentation & virtual memory.',
+        tldr: 'Internal frag = wasted space **inside** a block; External frag = tiny useless gaps **between** blocks (solved by **paging**!).',
+      },
+      {
+        id: 'TSO 3g',
+        statement: 'Evaluate user interfaces based on usability and efficiency.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare CLI vs GUI directly on usability (learnability, errors) and efficiency (speed, resources, automation).',
+        steps: [{ label: 'Verdict', detail: 'Neither is strictly "better"—GUI maximizes **usability/accessibility** for beginners, while CLI maximizes **efficiency/automation** for developers & sysadmins!' }],
+        table: {
+          caption: 'CLI vs GUI Evaluation',
+          headers: ['Criterion', 'CLI (Bash, CMD, PowerShell)', 'GUI (Windows, macOS, GNOME)'],
+          rows: [
+            ['**Learnability**', 'Steep (must recall exact commands/flags)', 'High (intuitive WIMP: icons, menus)'],
+            ['**Speed (Expert)**', 'Very fast (keyboard only, pipelines)', 'Slower for repetitive multi-step tasks'],
+            ['**Automation**', '**Excellent** (shell scripts, cron jobs)', 'Limited (needs macros/RPA)'],
+            ['**RAM / CPU / GPU**', 'Tiny (runs on headless servers)', 'High (graphics rendering overhead)'],
+            ['**Error Prevention**', 'One typo can be costly (`rm -rf`!)', 'Confirmation dialogs & previews'],
+            ['**Remote Access**', 'Effortless over tiny bandwidth (SSH)', 'Heavy bandwidth (RDP/VNC)'],
+          ],
+        },
+        finalAnswer: 'GUI wins usability & visual tasks; CLI wins speed, low footprint, remote SSH access, and repeatable automation.',
+        tldr: 'Remember **WIMP** = Windows, Icons, Menus, Pointer!',
+      },
+      {
+        id: 'TSO 3h',
+        statement: 'Analyze file system organization for efficient data management.',
+        kind: 'THEORY',
+        conceptHook: 'Explain hierarchical tree layout, file metadata (inode/FCB), allocation methods (contiguous, linked, indexed), and permissions/journaling.',
+        steps: [
+          { label: '1. Hierarchical Tree Structure', detail: 'Instead of dumping 50,000 files in one flat folder, modern OSs use a **tree/acyclic-graph directory hierarchy** (`root → folders → subfolders → files`), preventing name collisions, enabling fast path lookup (absolute vs relative paths), and clean logical grouping.' },
+          { label: '2. Metadata & Disk Allocation', detail: '- **FCB / inode** stores name, size, owner, `rwx` permissions, timestamps, and pointers to disk blocks.\n- **Allocation methods:** *Contiguous* (fast sequential read, external frag), *Linked* (no external frag, slow random seek), *Indexed / inode* (index block points straight to data blocks — fast random access! Used by ext4/NTFS).' },
+          { label: '3. Efficiency & Reliability Features', detail: '**Journaling** (logs changes before writing so sudden power cuts don’t corrupt data — NTFS, ext4), **disk caching**, **compression/encryption**, **snapshots** (APFS/Btrfs), and **access control lists (ACLs)**.' },
+        ],
+        finalAnswer: 'Tree directories, indexed inode allocation, journaling, and metadata permissions keep millions of files fast, searchable, secure, and crash-safe.',
+        tldr: '3 allocation strategies: **Contiguous, Linked, Indexed**; **Journaling** = crash-proof diary!',
+      },
+      {
+        id: 'TSO 3i',
+        statement: 'Compare features of major operating systems.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare **Windows, Linux, and macOS** across kernel, license, file system, UI, security, software ecosystem, and best-fit users!',
+        steps: [{ label: 'Quick Take', detail: 'All three are modern multitasking, GUI-equipped, virtual-memory OSs—differing in openness, kernel, and ecosystem.' }],
+        table: {
+          caption: 'Windows vs Linux vs macOS',
+          headers: ['Feature', 'Windows (11)', 'Linux (Ubuntu/Fedora)', 'macOS'],
+          rows: [
+            ['**Developer / License**', 'Microsoft · Proprietary (paid)', 'Community · **Open-Source (free)**', 'Apple · Proprietary (bundled)'],
+            ['**Kernel**', 'Hybrid (Windows NT)', 'Monolithic (Linux kernel)', 'Hybrid UNIX-certified (XNU/Darwin)'],
+            ['**File System**', 'NTFS (`C:\\`, `D:\\`)', 'ext4 / Btrfs (single root `/`)', 'APFS (single root `/`)'],
+            ['**Hardware**', 'Huge PC/laptop variety', 'Almost anything (Pi → supercomputers!)', 'Apple Mac hardware only'],
+            ['**Security & Malware**', 'Largest malware target', 'High (permissions, smaller desktop share)', 'High (UNIX base + sandboxing)'],
+            ['**Customization**', 'Moderate', '**Maximum** (DE, kernel, everything)', 'Low (polished uniform UX)'],
+            ['**Strongest Use**', 'Office, gaming, enterprise apps', 'Servers, cloud, dev, cybersecurity, HPC', 'Creative/video, iOS dev, UNIX+polish'],
+          ],
+        },
+        finalAnswer: 'Windows leads gaming & desktop market share; Linux rules servers, cloud, and open customization; macOS blends UNIX reliability with Apple hardware polish.',
+        tldr: 'File-system trio to nail: Windows = **NTFS**, Linux = **ext4**, macOS = **APFS**!',
+      },
+    ],
+    flashcards: [
+      { front: 'Difference between a **program** and a **process**?', back: 'A program is passive code stored on disk; a process is an **active program in execution** (with its own PC, stack, heap & PCB).' },
+      { front: 'Which file systems do Windows, Linux, and macOS use by default?', back: 'Windows: **NTFS** · Linux: **ext4** · macOS: **APFS**.' },
+      { front: 'What is the purpose of **journaling** in a file system?', back: 'Logs pending metadata changes before committing them so sudden crashes/power loss don’t corrupt the file system.' },
+    ],
+    quiz: [
+      {
+        q: 'Which OS type is mandatory for an airplane autopilot or car airbag controller?',
+        options: ['Batch OS', 'Hard Real-Time OS', 'Soft Real-Time OS', 'Time-Sharing OS'],
+        correct: 1,
+        explain: 'Hard RTOS guarantees deterministic completion before strict life-critical deadlines.',
+        roast: 'Never put a Batch OS in charge of your airbag!',
+      },
+      {
+        q: 'In Linux, **paging** primarily solves which memory problem?',
+        options: ['Internal fragmentation', 'External fragmentation', 'Slow CPU clock', 'Deadlocks'],
+        correct: 1,
+        explain: 'Fixed-size pages can sit in *any* free frame anywhere in RAM, completely eliminating external fragmentation.',
+        roast: 'Paging kills **external** fragmentation (tiny internal frag can remain in the last page)!',
+      },
+    ],
+  },
+]

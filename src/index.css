@@ -1,0 +1,789 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    /* Overworld Daylight 3D 8-Bit Palette */
+    --bg-canvas: #cce5ff;
+    --bg-sky-top: #7ab8ff;
+    --bg-sky-bot: #e6f2ff;
+    --bg-paper: #fffaf0;
+    --bg-subtle: #ebe5d5;
+    --bg-inset: #d6d0c0;
+    --ink: #18122b;
+    --ink-muted: #393152;
+    --ink-soft: #5c537a;
+    --border-ink: #18122b;
+    --shadow-ink: #18122b;
+    --bevel-hi: rgba(255, 255, 255, 0.78);
+    --bevel-lo: rgba(24, 18, 43, 0.22);
+    --extrude-1: #6e88c2;
+    --extrude-2: #485e96;
+    --extrude-3: #2a3966;
+    --grid-line: rgba(42, 57, 102, 0.26);
+    --grid-dot: rgba(24, 18, 43, 0.14);
+    --halftone: rgba(24, 18, 43, 0.14);
+    --sticky-bg: #ffe966;
+    --sticky-ink: #18122b;
+    --trap-bg: #ffd6d6;
+    --trap-border: #d91e36;
+    --trap-ink: #5c0a16;
+    --code-bg: #110d21;
+    --code-ink: #f4f1ff;
+    --selection-bg: #ffe14d;
+    --selection-ink: #18122b;
+    --stamp-green: #0a8a4b;
+    --stamp-red: #d91e36;
+    --accent-pop: #ffe14d;
+  }
+
+  .dark {
+    /* Midnight Dungeon 3D 8-Bit CRT Palette */
+    --bg-canvas: #120d26;
+    --bg-sky-top: #090616;
+    --bg-sky-bot: #21164a;
+    --bg-paper: #201840;
+    --bg-subtle: #2b2154;
+    --bg-inset: #140e2b;
+    --ink: #f5f2ff;
+    --ink-muted: #d1c8f0;
+    --ink-soft: #9c90c9;
+    --border-ink: #f5f2ff;
+    --shadow-ink: #070411;
+    --bevel-hi: rgba(255, 255, 255, 0.18);
+    --bevel-lo: rgba(7, 4, 17, 0.55);
+    --extrude-1: #5a43ad;
+    --extrude-2: #3b2a7a;
+    --extrude-3: #1d1442;
+    --grid-line: rgba(77, 255, 136, 0.28);
+    --grid-dot: rgba(245, 242, 255, 0.1);
+    --halftone: rgba(245, 242, 255, 0.12);
+    --sticky-bg: #45390f;
+    --sticky-ink: #fff4ad;
+    --trap-bg: #451420;
+    --trap-border: #ff5c7c;
+    --trap-ink: #ffd6de;
+    --code-bg: #0a0717;
+    --code-ink: #f4f1ff;
+    --selection-bg: #4dff88;
+    --selection-ink: #120d26;
+    --stamp-green: #4dff88;
+    --stamp-red: #ff5c7c;
+    --accent-pop: #4dff88;
+  }
+
+  /* 1985 CAD Wireframe Blueprint 3D */
+  .paper-blueprint {
+    --bg-canvas: #0b265c;
+    --bg-sky-top: #071940;
+    --bg-sky-bot: #133e8c;
+    --bg-paper: #123678;
+    --bg-subtle: #184596;
+    --bg-inset: #091e47;
+    --ink: #eef6ff;
+    --ink-muted: #c7e0ff;
+    --ink-soft: #8fb8f0;
+    --border-ink: #7cd4ff;
+    --shadow-ink: #04102b;
+    --bevel-hi: rgba(124, 212, 255, 0.32);
+    --bevel-lo: rgba(4, 16, 43, 0.55);
+    --extrude-1: #2a78c2;
+    --extrude-2: #18518c;
+    --extrude-3: #0b2d54;
+    --grid-line: rgba(124, 212, 255, 0.34);
+    --sticky-bg: #ffe14d;
+    --sticky-ink: #141414;
+    --trap-bg: #4d192a;
+    --trap-border: #ff7a8a;
+    --trap-ink: #ffe0e5;
+    --accent-pop: #ffe14d;
+    --stamp-green: #4dffb8;
+    --stamp-red: #ff7a8a;
+  }
+
+  /* Classic 1989 Game Boy DMG 4-Shade Olive Palette */
+  .paper-dmg {
+    --bg-canvas: #8bac0f;
+    --bg-sky-top: #9bbc0f;
+    --bg-sky-bot: #7c9c0d;
+    --bg-paper: #b8cf5c;
+    --bg-subtle: #9bbc0f;
+    --bg-inset: #7c9c0d;
+    --ink: #0f380f;
+    --ink-muted: #1b4a1b;
+    --ink-soft: #285928;
+    --border-ink: #0f380f;
+    --shadow-ink: #0f380f;
+    --bevel-hi: rgba(215, 235, 130, 0.65);
+    --bevel-lo: rgba(15, 56, 15, 0.35);
+    --extrude-1: #5a7d1a;
+    --extrude-2: #306230;
+    --extrude-3: #1b451b;
+    --grid-line: rgba(15, 56, 15, 0.25);
+    --sticky-bg: #cadc78;
+    --sticky-ink: #0f380f;
+    --trap-bg: #8bac0f;
+    --trap-border: #0f380f;
+    --trap-ink: #0f380f;
+    --code-bg: #0f380f;
+    --code-ink: #cadc78;
+    --accent-pop: #cadc78;
+    --stamp-green: #0f380f;
+    --stamp-red: #0f380f;
+  }
+
+  /* Unlockable (4 Units): 1984 Neon Synthwave Sunset */
+  .paper-synthwave {
+    --bg-canvas: #240b42;
+    --bg-sky-top: #110424;
+    --bg-sky-bot: #5c1054;
+    --bg-paper: #2c1152;
+    --bg-subtle: #3d186e;
+    --bg-inset: #190730;
+    --ink: #fff4ff;
+    --ink-muted: #f2ccf7;
+    --ink-soft: #d99be6;
+    --border-ink: #38f6ff;
+    --shadow-ink: #ff2e97;
+    --bevel-hi: rgba(255, 46, 151, 0.35);
+    --bevel-lo: rgba(12, 2, 28, 0.65);
+    --extrude-1: #9c1a6e;
+    --extrude-2: #630f4c;
+    --extrude-3: #33062b;
+    --grid-line: rgba(56, 246, 255, 0.42);
+    --grid-dot: rgba(255, 46, 151, 0.16);
+    --halftone: rgba(255, 46, 151, 0.18);
+    --sticky-bg: #ffde59;
+    --sticky-ink: #18082b;
+    --trap-bg: #5c102e;
+    --trap-border: #ff5c8a;
+    --trap-ink: #ffe0ea;
+    --code-bg: #110524;
+    --code-ink: #f7ebff;
+    --selection-bg: #ff2e97;
+    --selection-ink: #fff4ff;
+    --stamp-green: #38f6ff;
+    --stamp-red: #ff5c8a;
+    --accent-pop: #38f6ff;
+  }
+
+  /* Unlockable (18 Units): Legendary Gold Cartridge */
+  .paper-gold {
+    --bg-canvas: #e0b028;
+    --bg-sky-top: #f7d969;
+    --bg-sky-bot: #b88414;
+    --bg-paper: #fff9db;
+    --bg-subtle: #faebaa;
+    --bg-inset: #e8cf74;
+    --ink: #2b1d04;
+    --ink-muted: #4a330a;
+    --ink-soft: #6e4e15;
+    --border-ink: #2b1d04;
+    --shadow-ink: #2b1d04;
+    --bevel-hi: rgba(255, 252, 224, 0.9);
+    --bevel-lo: rgba(110, 74, 10, 0.35);
+    --extrude-1: #c79318;
+    --extrude-2: #8f6308;
+    --extrude-3: #523602;
+    --grid-line: rgba(43, 29, 4, 0.24);
+    --grid-dot: rgba(43, 29, 4, 0.14);
+    --halftone: rgba(43, 29, 4, 0.15);
+    --sticky-bg: #ffe14d;
+    --sticky-ink: #2b1d04;
+    --trap-bg: #ffd6c9;
+    --trap-border: #a61e0c;
+    --trap-ink: #4a0c04;
+    --code-bg: #1f1404;
+    --code-ink: #fff5cc;
+    --selection-bg: #ff4d9d;
+    --selection-ink: #fff9db;
+    --stamp-green: #0a6e38;
+    --stamp-red: #a61e0c;
+    --accent-pop: #ffe14d;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-canvas) 32%, var(--bg-sky-bot) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Silkscreen", "Space Mono", monospace;
+    letter-spacing: -0.02em;
+  }
+
+  .font-poster {
+    font-family: "Press Start 2P", "Silkscreen", monospace;
+    letter-spacing: -0.01em;
+    line-height: 1.28;
+  }
+
+  .font-mono-zine {
+    font-family: "Silkscreen", "Space Mono", ui-monospace, monospace;
+    letter-spacing: -0.01em;
+  }
+
+  /* Keep C/C++ code strictly fixed-width monospace */
+  .font-code {
+    font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .font-scribble {
+    font-family: "VT323", "Silkscreen", monospace;
+    letter-spacing: 0.02em;
+    font-size: 1.22em;
+    line-height: 1.15;
+  }
+
+  /* Sharp stepped 8-bit corners across UI primitives */
+  .zine-card,
+  .zine-card-sm,
+  .zine-btn,
+  .zine-pill,
+  button,
+  input,
+  select,
+  figure,
+  pre,
+  code,
+  kbd {
+    border-radius: 0px !important;
+  }
+}
+
+/* =========================================================
+   3D EXTRUDED 8-BIT VOXEL BLOCKS & ARCADE PUSHBUTTONS
+   ========================================================= */
+.zine-card {
+  background-color: var(--bg-paper);
+  border: 3px solid var(--border-ink);
+  box-shadow:
+    inset 3px 3px 0px var(--bevel-hi),
+    inset -3px -3px 0px var(--bevel-lo),
+    2px 2px 0px var(--extrude-1),
+    4px 4px 0px var(--extrude-1),
+    6px 6px 0px var(--extrude-2),
+    8px 8px 0px var(--extrude-3),
+    10px 10px 0px var(--shadow-ink);
+  transition: transform 110ms steps(3, end), box-shadow 110ms steps(3, end);
+}
+
+.zine-card-sm {
+  background-color: var(--bg-paper);
+  border: 2.5px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-hi),
+    inset -2px -2px 0px var(--bevel-lo),
+    2px 2px 0px var(--extrude-1),
+    4px 4px 0px var(--extrude-2),
+    6px 6px 0px var(--shadow-ink);
+  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end);
+}
+
+.zine-card-hover {
+  will-change: transform;
+}
+
+.zine-card-hover:hover {
+  transform: translate(-4px, -5px);
+  box-shadow:
+    inset 3px 3px 0px var(--bevel-hi),
+    inset -3px -3px 0px var(--bevel-lo),
+    2px 2px 0px var(--extrude-1),
+    4px 4px 0px var(--extrude-1),
+    6px 6px 0px var(--extrude-2),
+    8px 8px 0px var(--extrude-2),
+    10px 10px 0px var(--extrude-3),
+    12px 12px 0px var(--extrude-3),
+    14px 14px 0px var(--shadow-ink);
+}
+
+.zine-card-hover:active {
+  transform: translate(5px, 5px);
+  box-shadow:
+    inset 3px 3px 0px var(--bevel-lo),
+    2px 2px 0px var(--extrude-3),
+    4px 4px 0px var(--shadow-ink);
+}
+
+/* Chunky 3D Arcade Pushbutton */
+.zine-btn {
+  border: 2.5px solid var(--border-ink);
+  box-shadow:
+    inset 0px 3px 0px rgba(255, 255, 255, 0.55),
+    inset 0px -3px 0px rgba(0, 0, 0, 0.22),
+    0px 4px 0px var(--extrude-2),
+    2px 4px 0px var(--extrude-3),
+    3px 6px 0px var(--shadow-ink);
+  font-family: "Silkscreen", monospace;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 70ms steps(2, end), box-shadow 70ms steps(2, end), filter 100ms ease;
+}
+
+.zine-btn:hover:not(:disabled) {
+  transform: translate(-1px, -2px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0px 3px 0px rgba(255, 255, 255, 0.7),
+    inset 0px -3px 0px rgba(0, 0, 0, 0.22),
+    0px 5px 0px var(--extrude-2),
+    2px 6px 0px var(--extrude-3),
+    4px 8px 0px var(--shadow-ink);
+}
+
+.zine-btn:active:not(:disabled) {
+  transform: translate(2px, 4px);
+  box-shadow:
+    inset 0px 3px 0px rgba(0, 0, 0, 0.3),
+    1px 2px 0px var(--shadow-ink);
+}
+
+.zine-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.zine-pill {
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 0px 2px 0px rgba(255, 255, 255, 0.45),
+    inset 0px -2px 0px rgba(0, 0, 0, 0.18),
+    2px 2px 0px var(--shadow-ink);
+  font-family: "Silkscreen", monospace;
+  font-weight: 700;
+}
+
+/* Always-inked bright cartridge surfaces */
+.ink-on-bright {
+  color: #18122b;
+  border-color: #18122b;
+}
+
+.dark .ink-on-bright,
+.paper-blueprint .ink-on-bright {
+  color: #18122b;
+  border-color: var(--border-ink);
+}
+
+/* 3D Extruded Arcade Title Text */
+.title-3d {
+  text-shadow:
+    2px 2px 0px var(--extrude-1),
+    4px 4px 0px var(--extrude-3),
+    6px 6px 0px var(--shadow-ink);
+}
+
+/* Game Cartridge grip notches */
+.cart-grip {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(24, 18, 43, 0.32) 0px,
+    rgba(24, 18, 43, 0.32) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* Crisp pixel dithering (replaces smooth halftone) */
+.halftone-overlay {
+  background-image:
+    linear-gradient(45deg, var(--halftone) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--halftone) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--halftone) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--halftone) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+}
+
+.halftone-dark {
+  background-image:
+    linear-gradient(45deg, rgba(24, 18, 43, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(24, 18, 43, 0.08) 25%, transparent 25%);
+  background-size: 6px 6px;
+}
+
+/* Segmented 8-bit HP / XP bar fill */
+.pixel-xp {
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 0 3px, transparent 3px),
+    repeating-linear-gradient(to right, transparent 0 10px, rgba(24, 18, 43, 0.22) 10px 12px);
+}
+
+/* Tape strip -> pixel warning pin */
+.tape-strip {
+  position: relative;
+}
+.tape-strip::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 12px;
+  background: #ffe14d;
+  border: 2px solid #18122b;
+  box-shadow: 2px 2px 0 #18122b;
+  pointer-events: none;
+}
+
+/* 8-bit Rubber Stamp */
+.rubber-stamp {
+  border: 3px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--bg-paper), inset 0 0 0 4px currentColor, 3px 3px 0 var(--shadow-ink);
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  line-height: 1.25;
+  transform: rotate(-5deg);
+  display: inline-block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Pixel underline */
+.wavy-underline {
+  box-shadow: inset 0 -8px 0 #ff4d9d;
+  padding-bottom: 2px;
+}
+
+/* Paper tile floor preset */
+.paper-grid body {
+  background-image:
+    linear-gradient(to right, var(--grid-dot) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--grid-dot) 2px, transparent 2px),
+    linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-canvas) 35%, var(--bg-sky-bot) 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+/* Ultra-subtle optional CRT scanline overlay */
+.crt-scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.055) 2px,
+    rgba(0, 0, 0, 0.055) 4px
+  );
+}
+
+.dark.crt-scanlines::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.14) 2px,
+    rgba(0, 0, 0, 0.14) 4px
+  );
+}
+
+/* 3D Perspective Scrolling Retro Grid Floor */
+@keyframes grid-scroll {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 0 44px, 0 0; }
+}
+
+.retro-floor-plane {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  bottom: -60px;
+  height: 300px;
+  transform-origin: center bottom;
+  transform: perspective(360px) rotateX(68deg);
+  background-image:
+    linear-gradient(to bottom, var(--grid-line) 2px, transparent 2px),
+    linear-gradient(to right, var(--grid-line) 2px, transparent 2px);
+  background-size: 44px 44px;
+  animation: grid-scroll 2.2s linear infinite;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+}
+
+@keyframes hue-disco {
+  0% { filter: hue-rotate(0deg) saturate(1.8); }
+  100% { filter: hue-rotate(360deg) saturate(1.8); }
+}
+
+.retro-floor-disco {
+  animation: grid-scroll 1.3s linear infinite, hue-disco 5s linear infinite;
+}
+
+/* Unlockable (18 Units): Shimmering 8-bit rainbow headings */
+@keyframes rainbow-shift {
+  0% { color: #ff4d9d; }
+  20% { color: #ffe14d; }
+  40% { color: #4dff88; }
+  60% { color: #47d1ff; }
+  80% { color: #c084fc; }
+  100% { color: #ff4d9d; }
+}
+
+.rainbow-titles .title-3d {
+  animation: rainbow-shift 4.2s steps(6, end) infinite;
+}
+
+/* Unlockable (14 Units): 8-bit shooting stars */
+@keyframes shoot-star {
+  0% { transform: translate3d(-120px, -40px, 0); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translate3d(520px, 190px, 0); opacity: 0; }
+  100% { transform: translate3d(520px, 190px, 0); opacity: 0; }
+}
+
+.animate-shooting-star {
+  animation: shoot-star 6.5s linear infinite;
+}
+
+/* Unlockable (25 Units): Orbiting 3D voxel satellite */
+@keyframes orbit-sat {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+
+.animate-orbit-sat {
+  animation: orbit-sat 5.5s linear infinite;
+  transform-style: preserve-3d;
+}
+
+/* Floating 3D Voxel Island & Coin Animations */
+@keyframes voxel-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+.animate-voxel-float {
+  animation: voxel-float 2.8s steps(10, end) infinite;
+}
+
+@keyframes coin-spin-3d {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+.animate-coin-spin {
+  animation: coin-spin-3d 2.4s linear infinite;
+  transform-style: preserve-3d;
+}
+
+@keyframes steam-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.95; }
+  100% { transform: translate3d(4px, -36px, -4px) scale(0.5); opacity: 0; }
+}
+.animate-steam-1 { animation: steam-rise 1.6s steps(6, end) infinite; }
+.animate-steam-2 { animation: steam-rise 1.6s steps(6, end) 0.55s infinite; }
+.animate-steam-3 { animation: steam-rise 1.6s steps(6, end) 1.1s infinite; }
+
+@keyframes pixel-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.6); }
+}
+.animate-twinkle {
+  animation: pixel-twinkle 2.2s steps(2, end) infinite;
+}
+
+@keyframes cloud-drift {
+  0% { transform: translateX(-12%); }
+  100% { transform: translateX(112vw); }
+}
+.animate-cloud-slow {
+  animation: cloud-drift 68s linear infinite;
+}
+.animate-cloud-med {
+  animation: cloud-drift 48s linear infinite;
+}
+
+@keyframes blink-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.animate-blink {
+  animation: blink-cursor 0.9s steps(1, end) infinite;
+}
+
+/* Infinite arcade marquee */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Micro-shake */
+@keyframes comic-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.animate-comic-shake {
+  animation: comic-shake 240ms steps(4, end);
+}
+
+/* Caution tape */
+@keyframes tape-slide {
+  0% { background-position: 0 0; }
+  100% { background-position: 56px 0; }
+}
+.caution-tape {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffe14d,
+    #ffe14d 14px,
+    #18122b 14px,
+    #18122b 28px
+  );
+  background-size: 56px 56px;
+  animation: tape-slide 1.4s steps(8, end) infinite;
+}
+
+/* 3D Flashcard & Voxel helpers */
+.perspective-1000 { perspective: 1100px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 { transform: rotateY(180deg); }
+
+.pixel-art {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* Chunky 8-bit Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  background: var(--bg-inset);
+  border: 2px solid var(--border-ink);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #ffe14d;
+  border: 2.5px solid #18122b;
+  box-shadow: 2px 2px 0 #18122b;
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #ffe14d;
+  border: 2.5px solid #18122b;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #18122b;
+  cursor: pointer;
+}
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.55rem 0.25rem;
+  margin: 0.5rem 0 !important;
+}
+.katex { font-size: 1.04em; }
+
+/* Focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ff4d9d;
+  outline-offset: 2px;
+}
+
+/* Chunky pixel scrollbar */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track {
+  background: var(--bg-inset);
+  border-left: 2.5px solid var(--border-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--extrude-2);
+  border: 2px solid var(--border-ink);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.3);
+}
+::-webkit-scrollbar-thumb:hover { background: #ff4d9d; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .retro-floor-plane,
+  .animate-voxel-float,
+  .animate-coin-spin,
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-steam-3,
+  .animate-twinkle,
+  .animate-cloud-slow,
+  .animate-cloud-med,
+  .animate-shooting-star,
+  .animate-orbit-sat,
+  .retro-floor-disco,
+  .rainbow-titles .title-3d,
+  .caution-tape {
+    animation: none !important;
+  }
+  .zine-card,
+  .zine-btn {
+    transition: none;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* Print-friendly night-before cram sheet */
+@media print {
+  .crt-scanlines::after { display: none !important; }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    background-image: none !important;
+  }
+  .no-print { display: none !important; }
+  .zine-card,
+  .zine-card-sm {
+    box-shadow: none !important;
+    border: 1.5px solid #000 !important;
+    break-inside: avoid;
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

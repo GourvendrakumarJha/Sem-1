@@ -1,0 +1,588 @@
+import type { Unit } from './types'
+
+export const CFET_UNITS_4_TO_5: Unit[] = [
+  /* ==================== UNIT 4 ==================== */
+  {
+    number: 4,
+    code: 'Unit 4.0',
+    title: 'Computer Networks & Internet Basics',
+    hours: 9,
+    mappedCO: 'CO4',
+    vibe: 'How your "bhai notes bhej" WhatsApp message hops routers in 40 milliseconds.',
+    concepts: [
+      {
+        code: '4.1',
+        title: 'Introduction to Computer Networks',
+        tag: 'CONCEPT',
+        summary:
+          'A **computer network** is two or more autonomous computing devices (nodes) interconnected via wired or wireless media to **exchange data and share resources**.',
+        points: [
+          '**3 Key Criteria (Forouzan):** **Performance** (throughput, delay/latency), **Reliability** (failure frequency, recovery time), **Security** (unauthorized access & breach protection).',
+          '**Nodes & Links:** Hosts/end devices (PCs, phones, servers), connecting devices (switches, routers), and transmission links.',
+        ],
+        analogy: 'A computer network is India Post upgraded to the speed of light!',
+      },
+      {
+        code: '4.2',
+        title: 'Importance & Benefits of Networking',
+        tag: 'CONCEPT',
+        summary:
+          'Why connect computers instead of sneaking around with pendrives (*"Sneakernet"*)?',
+        points: [
+          '**Resource sharing** (1 printer, scanner, or server for 100 users → cuts cost!), **Fast communication** (email, VoIP, video, chat), **Centralized data & backup**, **High reliability/redundancy**, **Remote access & cloud scalability**, **Collaboration** (GitHub, Google Docs).',
+        ],
+        analogy: 'Without networking, multiplayer gaming would require carrying 10 desktop PCs into one room.',
+      },
+      {
+        code: '4.3',
+        title: 'Data Transmission Media (Guided vs Unguided)',
+        tag: 'MUST KNOW',
+        summary:
+          'Transmission media are the physical highways carrying bits from sender to receiver—split into **Guided (Wired)** and **Unguided (Wireless)**.',
+        points: [
+          '**Guided (Wired):** **Twisted-Pair** (UTP/STP — cheap, LAN Ethernet RJ-45, ~100 m), **Coaxial Cable** (copper core + braided shield — cable TV/CCTV, better EMI resistance), **Optical Fiber** (glass/plastic, pulses of light via TIR — highest speed, longest distance, **immune to EMI**, costliest/fragile!).',
+          '**Unguided (Wireless):** **Radio Waves** (omnidirectional, penetrates walls — Wi-Fi, FM, Bluetooth), **Microwaves** (unidirectional line-of-sight — cell towers, satellites), **Infrared** (short range, blocked by walls — TV remotes).',
+        ],
+        analogy: 'Twisted pair = regular road; Coax = guarded toll road; Optical fiber = bullet-train tunnel; Radio = helicopter!',
+      },
+      {
+        code: '4.4',
+        title: 'Data Transmission Components & Modes',
+        tag: 'EXAM FAV',
+        summary:
+          'Every data communication needs **5 components**: **Message, Sender, Receiver, Transmission Medium, and Protocol**.',
+        points: [
+          '**3 Flow Modes:** **Simplex** (one-way only: keyboard, TV/radio), **Half-Duplex** (both ways, *one at a time*: **walkie-talkie!**), **Full-Duplex** (both ways *simultaneously*: **phone call, modern Ethernet!**).',
+          '**Serial vs Parallel:** Serial sends 1 bit at a time (long distance, USB/Ethernet — no clock skew!); Parallel sends many bits at once (short internal CPU bus).',
+          '**Switching:** *Circuit switching* (dedicated path, old landline) vs **Packet switching** (splits message into packets traveling independently — the **Internet**!).',
+        ],
+        analogy: 'Walkie-talkie ("over!") = Half-Duplex; Phone call (interrupting each other!) = Full-Duplex; FM Radio = Simplex!',
+      },
+      {
+        code: '4.5',
+        title: 'Network Types: PAN, LAN, MAN & WAN',
+        tag: 'MUST KNOW',
+        summary:
+          'Classified by **geographical coverage**: **PAN** (~10 m, Bluetooth earbuds) → **LAN** (room/building/campus, 100 m–2 km, high speed, privately owned) → **MAN** (city-wide, 5–50 km, cable TV/ISP metro ring) → **WAN** (country/continent/world — the **Internet**!).',
+        points: [
+          'As range grows (`LAN → MAN → WAN`), typical **latency ↑**, **ownership** shifts from private to leased/public, and **error/maintenance complexity ↑**.',
+        ],
+        analogy: 'LAN = hostel Wi-Fi; MAN = entire Patna metro fiber; WAN = the global Internet!',
+      },
+      {
+        code: '4.6',
+        title: 'Network Topologies & Communication Protocols',
+        tag: 'MUST KNOW',
+        summary:
+          '**Topology** is the geometric layout linking devices (Bus, Star, Ring, Mesh, Hybrid). A **protocol** is the shared rulebook defining **Syntax** (format), **Semantics** (meaning), and **Timing** (when/how fast).',
+        points: [
+          '**Bus:** One backbone cable + terminators. Cheap, yet backbone break kills the whole network!',
+          '**Star:** Every node connects to a central **hub/switch**. Easy to isolate faults (1 cable dies, rest live); single point of failure = central switch. **Most popular in modern LANs!**',
+          '**Ring:** Closed loop; token passes node-to-node (no collisions); break disrupts ring (unless dual-ring).',
+          '**Full Mesh ($n$ nodes):** Every pair directly linked → **$\\frac{n(n-1)}{2}$ cables**! Ultra-reliable & private, very expensive.',
+        ],
+        diagram: 'network-topologies',
+        analogy: 'Star topology is a hub-and-spoke airport; Full Mesh is a direct flight between *every* pair of cities on Earth!',
+      },
+      {
+        code: '4.7',
+        title: 'Network Devices & Wireless Networking',
+        tag: 'MUST KNOW',
+        summary:
+          'Know which OSI layer & job belongs to each box:',
+        points: [
+          '**Hub (L1 Physical):** Dumb multi-port repeater—**broadcasts** to *all* ports (causes collisions, wastes bandwidth).',
+          '**Switch (L2 Data Link):** Smart! Learns **MAC addresses** in a table → sends frames *only* to the target port.',
+          '**Router (L3 Network):** Connects **different networks**; reads **IP addresses** & picks the best path using routing tables.',
+          '**Modem** (*Modulator–Demodulator*): Converts digital PC bits ↔ analog ISP line signals (DSL/cable).',
+          '**Gateway (L4–L7):** Protocol translator connecting **dissimilar networks** (like a router + bilingual translator!).',
+          '**Wireless:** **Wi-Fi (IEEE 802.11)** via Access Point (WAP), **Bluetooth (802.15.1)**, **Cellular (4G/5G)**.',
+        ],
+        analogy: 'Hub = shouting in a crowded hall hoping Rahul hears; Switch = tapping Rahul directly on the shoulder; Router = Google Maps guiding a parcel between two different cities!',
+      },
+      {
+        code: '4.8',
+        title: 'Internet & IP Addresses (IPv4 vs IPv6)',
+        tag: 'MUST KNOW',
+        summary:
+          'An **IP address** is a unique logical network address assigned to every device on the Internet (unlike a **MAC address**, which is a permanent 48-bit hardware ID burned into the NIC!).',
+        points: [
+          '**IPv4:** **32-bit**, 4 decimal octets (`0–255`), e.g. `192.168.1.10`. Gives ~$4.3$ billion ($2^{32}$) addresses (exhausted!). **5 Classes:** A (`1–126`), B (`128–191`), C (`192–223`), D (`224–239` multicast), E (`240–255` reserved). *(`127.0.0.1` = loopback / localhost!)*',
+          '**IPv6:** **128-bit**, 8 groups of 4 hex digits, e.g. `2001:0db8::1`. Gives $2^{128} \\approx 3.4\\times 10^{38}$ addresses (enough for every grain of sand on Earth + built-in IPsec!).',
+          '**Public vs Private** (e.g. `192.168.x.x`, `10.x.x.x` — translated via **NAT**); **Static vs Dynamic (DHCP)**.',
+        ],
+        analogy: 'Your **MAC address** is your Aadhaar number (permanent everywhere); your **IP address** is your current hostel/home postal address (changes when you move!).',
+      },
+      {
+        code: '4.9',
+        title: 'TCP, UDP, HTTP, FTP, DNS, URL & Client–Server',
+        tag: 'MUST KNOW',
+        summary:
+          'The core alphabet soup running your browser every second:',
+        points: [
+          '**TCP** *(port-based, reliable)*: Connection-oriented (**3-way handshake**: `SYN → SYN-ACK → ACK`), guaranteed ordered delivery, retransmits lost packets (web, email, files). **UDP** *(fast, unreliable)*: Connectionless, no ACK/retransmit, tiny overhead (live video, gaming, VoIP, DNS!).',
+          '**HTTP (80) / HTTPS (443):** Transfers web pages (`GET`/`POST`); HTTPS adds **TLS/SSL encryption**!',
+          '**FTP (20/21):** Uploads/downloads files between client & server.',
+          '**DNS (53):** **Phonebook of the Internet** — translates `google.com` → `142.250.x.x`!',
+          '**URL anatomy:** `https://` *(scheme)* `example.com` *(domain/host)* `:443` *(port)* `/notes/math` *(path)* `?unit=1` *(query)* `#tso1a` *(fragment)*.',
+          '**Client–Server Architecture:** **Client** (browser/app) sends requests; powerful centralized **Server** processes & returns responses (contrast with **P2P** where every node is both!).',
+        ],
+        analogy: 'TCP is sending a registered parcel with signature & tracking; UDP is tossing paper airplanes over a wall super fast—who cares if 1 out of 100 drops during a live Zoom frame!',
+      },
+    ],
+    tsos: [
+      {
+        id: 'TSO 4a',
+        statement: 'Explain the fundamental concepts of computer networking.',
+        kind: 'THEORY',
+        conceptHook: 'Define a network, nodes, links, 3 performance criteria (performance, reliability, security), and the 5 communication components.',
+        steps: [
+          { label: 'Core Building Blocks', detail: 'A **computer network** links two or more autonomous devices (**nodes/hosts**) via wired/wireless **links** and connecting devices (switches/routers) governed by **protocols** to share data and resources.\n- **3 Criteria:** *Performance* (throughput, bandwidth, latency), *Reliability* (uptime, recovery, accuracy), *Security* (confidentiality, integrity, defense against threats).\n- **Models:** **Client–Server** (centralized) vs **Peer-to-Peer (P2P)** (equal nodes). Layered stacks: **OSI (7 layers)** & **TCP/IP (4 layers)**.' },
+        ],
+        finalAnswer: 'Computer networking connects autonomous nodes via links and protocols to achieve high performance, reliability, and security.',
+        tldr: '3 golden criteria: **Performance, Reliability, Security**!',
+      },
+      {
+        id: 'TSO 4b',
+        statement: 'Justify the benefits of networking.',
+        kind: 'THEORY',
+        conceptHook: 'Present 6 crisp, real-world-justified benefits (plus 2 honest trade-offs like setup cost & security risk for a balanced answer!).',
+        steps: [
+          { label: '6 Key Benefits (+ Brief Caveats)', detail: '1. **Hardware/Resource Sharing:** 50 lab PCs share 1 printer/NAS instead of buying 50 → huge cost savings.\n2. **Instant File & Data Sharing:** Real-time collaboration (GitHub, Docs, ERP) instead of USB drives.\n3. **Fast Global Communication:** Email, messaging, VoIP, video conferencing at near-zero marginal cost.\n4. **Centralized Administration & Backup:** Single server patch/backup covers every user cleanly.\n5. **Reliability & Fault Tolerance:** Replicated servers & alternate paths keep services online (e.g. UPI, banking).\n6. **Scalability & Remote Access:** Cloud computing, WFH, online learning.\n*(Caveats: Requires upfront hardware/cabling cost & strong cybersecurity/malware protection!)*' },
+        ],
+        finalAnswer: 'Networking cuts hardware costs, accelerates communication/collaboration, centralizes backups, and adds scalability & fault tolerance.',
+        tldr: 'Give a **campus/bank example** beside each benefit to show genuine justification!',
+      },
+      {
+        id: 'TSO 4c',
+        statement: 'Explain the process and key components of data transmission in networks.',
+        kind: 'THEORY',
+        conceptHook: 'List the **5 components**, explain transmission **modes** (simplex, half/full-duplex), **serial vs parallel**, and **packet switching**.',
+        steps: [
+          { label: '1. Five Key Components', detail: '1. **Message** (text/audio/video data), 2. **Sender** (PC/phone), 3. **Receiver**, 4. **Transmission Medium** (cable/air), 5. **Protocol** (shared rules: syntax, semantics, timing).' },
+          { label: '2. Transmission Process & Modes', detail: '- **Process:** Sender encodes message into digital/analog signal → breaks into **packets** (header + payload + trailer) → sends across medium → intermediate switches/routers forward → receiver checks errors & reassembles.\n- **Modes:** **Simplex** (1-way: TV), **Half-Duplex** (2-way alternating: walkie-talkie), **Full-Duplex** (2-way simultaneous: phone/Ethernet).\n- **Serial** (1 bit/wire, long range) vs **Parallel** ($n$ bits simultaneously, short range); **Synchronous** (shared clock) vs **Asynchronous** (start/stop bits).' },
+        ],
+        finalAnswer: 'Data travels from Sender to Receiver as structured signals/packets over a Medium following a Protocol, using simplex, half-duplex, or full-duplex modes.',
+        tldr: 'Draw the 5-part block diagram: `Sender —[Message + Medium]→ Receiver` with `Protocol` arches over both ends!',
+      },
+      {
+        id: 'TSO 4d',
+        statement: 'Differentiate between different data transmission media used in networking.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare Twisted-Pair, Coaxial, Optical Fiber, and Wireless in one crisp exam table!',
+        steps: [{ label: 'Quick Split', detail: '**Guided** = physical cable confines signal; **Unguided** = free-space EM waves.' }],
+        table: {
+          caption: 'Comparison of Transmission Media',
+          headers: ['Medium', 'Type', 'Speed / BW', 'Range', 'Noise/EMI', 'Cost'],
+          rows: [
+            ['**Twisted Pair (UTP/STP)**', 'Guided (copper)', '100 Mbps–10 Gbps', '~100 m', 'Low–Moderate', 'Lowest'],
+            ['**Coaxial Cable**', 'Guided (copper)', '100 Mbps–10 Gbps', '~500 m', 'High (shielded)', 'Moderate'],
+            ['**Optical Fiber**', 'Guided (glass/light)', '**100 Gbps–Tbps**', '**10–100+ km**', '**Immune!**', 'Highest'],
+            ['**Radio / Wi-Fi**', 'Unguided (EM)', 'Mbps–Gbps', '30 m–km', 'Moderate', 'Low–Mod'],
+            ['**Microwave**', 'Unguided (LOS)', 'High (Gbps)', 'km–satellite', 'Rain/LOS affected', 'High'],
+            ['**Infrared**', 'Unguided (LOS)', 'Low–Mod', 'Few meters', 'Blocked by walls', 'Lowest'],
+          ],
+        },
+        finalAnswer: 'Twisted pair wins cheap LANs; coax suits cable TV; optical fiber wins ultra-fast, long-haul, EMI-immune backbones; wireless wins mobility.',
+        tldr: 'Optical fiber is the **only** medium completely **immune to electromagnetic interference (EMI)**!',
+      },
+      {
+        id: 'TSO 4e',
+        statement: 'Analyze data transmission across different media.',
+        kind: 'APPLICATION',
+        conceptHook: 'Explain how physical impairments (**attenuation, distortion, noise**) affect signals across copper vs fiber vs wireless, and match each scenario to the best medium!',
+        steps: [
+          { label: '1. Three Signal Impairments', detail: '- **Attenuation:** Signal weakens with distance (needs *repeaters/amplifiers*). Highest in UTP & high-freq wireless; lowest in single-mode fiber (~0.2 dB/km).\n- **Distortion:** Different frequencies travel at different speeds, blurring signal shape (delay/chromatic dispersion).\n- **Noise:** Thermal, crosstalk (mitigated by twisting pairs!), impulse, and EMI.' },
+          { label: '2. Scenario-Based Media Choice', detail: '- **College computer lab (30 m):** Cat-6 **UTP twisted pair** (cheap, 1–10 Gbps, easy RJ-45).\n- **Campus backbone across 3 km / noisy factory floor:** **Optical fiber** (zero attenuation drop, zero EMI, zero tapping).\n- **Hostel roaming phones/laptops:** **Wi-Fi (radio waves)** (penetrates walls, mobile).\n- **Mountain-top to mountain-top tower:** **Microwave** line-of-sight (no trenching!).' },
+        ],
+        finalAnswer: 'Selecting the right medium balances attenuation, EMI noise, bandwidth, distance, mobility, and budget.',
+        tldr: 'Three signal enemies: **Attenuation, Distortion, Noise**!',
+      },
+      {
+        id: 'TSO 4f',
+        statement: 'Classify computer networks based on scale.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare **PAN, LAN, MAN, and WAN** across range, ownership, speed, delay, and real examples!',
+        steps: [{ label: 'Scale Ladder', detail: '`PAN < LAN < MAN < WAN` (plus optional `CAN` = Campus Area Network between LAN & MAN!).' }],
+        table: {
+          caption: 'PAN vs LAN vs MAN vs WAN',
+          headers: ['Type', 'Range', 'Ownership', 'Speed', 'Delay / Error', 'Example'],
+          rows: [
+            ['**PAN**', '~1–10 m', 'Personal', 'Low–Mod', 'Very low', 'Bluetooth earbuds, hotspot'],
+            ['**LAN**', '10 m–2 km', 'Private (single org)', '**Very high** (1–100 Gbps)', 'Lowest', 'Office, lab, home Wi-Fi'],
+            ['**MAN**', '5–50 km (city)', 'Public / consortium', 'High', 'Moderate', 'City cable TV, metro fiber'],
+            ['**WAN**', '> 100 km–Global', 'Public / leased (ISPs)', 'Lower (avg per link)', 'Highest', '**The Internet**, bank ATM net'],
+          ],
+        },
+        finalAnswer: 'Networks scale from PAN (person) → LAN (building) → MAN (city) → WAN (global Internet).',
+        tldr: 'LAN = fast, private, tiny delay; WAN = global, public/ISP-leased, higher delay.',
+      },
+      {
+        id: 'TSO 4g',
+        statement: 'Differentiate between various network topologies.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare **Bus, Star, Ring, and Mesh** across cable count, fault tolerance, cost, and bottleneck!',
+        steps: [{ label: 'Quick Note', detail: 'Real campuses often use a **Hybrid (Tree / Star-Bus)** topology combining Star labs over a fiber backbone.' }],
+        table: {
+          caption: 'Network Topologies Comparison (n devices)',
+          headers: ['Topology', 'Links Needed', 'Single Failure Impact', 'Pros', 'Cons'],
+          rows: [
+            ['**Bus**', '1 backbone + $n$ drops', 'Drop fails: 1 PC. **Backbone fails: ALL down**', 'Cheapest, minimal cable', 'Hard fault isolation, collisions'],
+            ['**Star**', '$n$ cables + 1 hub/switch', '1 cable: 1 PC. **Switch fails: ALL down**', 'Easy setup & troubleshooting', 'More cable than bus; central SPOF'],
+            ['**Ring**', '$n$ links (closed loop)', '1 link/node fails: **ALL down** (single ring)', 'Orderly access, no collisions', 'Hard to add nodes; unidirectional delay'],
+            ['**Full Mesh**', '**$n(n-1)/2$**', 'Almost **none** (alternate routes!)', 'Max reliability & privacy', 'Very expensive, messy cabling'],
+          ],
+        },
+        finalAnswer: 'Star dominates modern LANs (easy troubleshooting); Full Mesh dominates mission-critical backbones ($n(n-1)/2$ links).',
+        tldr: 'Quick numerical: 6 nodes in full mesh need $6\\times 5 / 2 = \\mathbf{15}$ cables (and $5$ ports per node)!',
+      },
+      {
+        id: 'TSO 4h',
+        statement: 'Analyze the functions of network devices in data communication.',
+        kind: 'COMPARISON',
+        conceptHook: 'Map Hub, Switch, Router, Modem, and Gateway to their exact OSI layer, address type, and intelligence!',
+        steps: [{ label: 'Quick Summary', detail: 'Also mention **Repeater** (regenerates weak L1 signals) and **Bridge** (2-port L2 MAC filter — predecessor of Switch) & **WAP** (wireless access point).' }],
+        table: {
+          caption: 'Network Connecting Devices',
+          headers: ['Device', 'OSI Layer', 'Address Used', 'Core Function'],
+          rows: [
+            ['**Hub**', 'L1 Physical', 'None (broadcast)', 'Dumb repeater; floods incoming frame to **all** ports (1 collision domain).'],
+            ['**Switch**', 'L2 Data Link', '**MAC** (48-bit)', 'Intelligent; filters & forwards unicast frame **only** to destination port.'],
+            ['**Router**', 'L3 Network', '**IP** (32/128-bit)', 'Connects *different* networks; finds optimal route via routing tables.'],
+            ['**Modem**', 'L1 / L2', 'None', 'Modulates digital → analog & demodulates analog → digital (home ↔ ISP).'],
+            ['**Gateway**', 'L4–L7 (All)', 'Protocol-level', 'Connects **dissimilar** networks by translating protocols/formats.'],
+          ],
+        },
+        finalAnswer: 'Hub broadcasts (L1), Switch forwards by MAC inside a LAN (L2), Router routes by IP across networks (L3), Modem converts digital↔analog, Gateway translates dissimilar protocols.',
+        tldr: 'Switch = **inside** a LAN (MAC); Router = **between** LANs/WANs (IP)!',
+      },
+      {
+        id: 'TSO 4i',
+        statement: 'Describe IP addresses in a computer network',
+        kind: 'THEORY',
+        conceptHook: 'Define IP address (network ID + host ID), list IPv4 classes A–E, compare IPv4 vs IPv6, and contrast Public/Private & Static/Dynamic.',
+        steps: [
+          { label: '1. Structure & IPv4 Classes', detail: 'An **IP address** uniquely identifies a device’s **Network ID + Host ID** (separated by a **subnet mask**, e.g. `255.255.255.0`).\n- **Class A (`1–126`):** `N.H.H.H` (16M hosts/net — huge orgs).\n- **Class B (`128–191`):** `N.N.H.H` (65,534 hosts — universities).\n- **Class C (`192–223`):** `N.N.N.H` (254 hosts — small LANs/homes).\n- **Class D (`224–239`):** Multicast · **Class E (`240–255`):** Experimental. *(`127.x.x.x` = loopback!)*' },
+          { label: '2. IPv4 vs IPv6 & Types', detail: '- **IPv4:** **32-bit**, dotted decimal (`192.168.1.1`), $\\sim 4.3\\times 10^9$ addresses.\n- **IPv6:** **128-bit**, colon-hex (`2001:db8::1`), $\\sim 3.4\\times 10^{38}$ addresses, built-in IPsec, no NAT needed.\n- **Static** (manual, servers) vs **Dynamic** (auto via **DHCP**); **Private** (`10.x`, `172.16–31.x`, `192.168.x`) vs **Public** (globally routable, shared via NAT).' },
+        ],
+        finalAnswer: 'IP addresses provide logical `Network + Host` routing; IPv4 is 32-bit (Classes A–E), while IPv6 is 128-bit to solve address exhaustion.',
+        tldr: 'Spot `192.168.1.5`? That’s **Class C, Private, IPv4**! (`127.0.0.1` = loopback `localhost`!)',
+      },
+      {
+        id: 'TSO 4j',
+        statement: 'Explain basic communication protocols in networking.',
+        kind: 'COMPARISON',
+        conceptHook: 'Cover all 5 syllabus protocols (**TCP, UDP, HTTP/HTTPS, FTP, DNS**) with default port numbers, reliability, and use cases!',
+        steps: [{ label: 'Quick Note', detail: 'Compare TCP (reliable 3-way handshake) vs UDP (fast fire-and-forget) plus the application-layer protocols riding on top.' }],
+        table: {
+          caption: 'Core Internet Protocols',
+          headers: ['Protocol', 'Port', 'Transport / Nature', 'Primary Role & Example'],
+          rows: [
+            ['**TCP**', '—', 'Connection-oriented, reliable', 'Ordered, error-checked delivery (3-way handshake, ACKs). Web, email, SSH.'],
+            ['**UDP**', '—', 'Connectionless, unreliable', 'Low-latency, lightweight, no retransmit. VoIP, gaming, live video, DNS.'],
+            ['**HTTP / HTTPS**', '80 / **443**', 'App layer (over TCP)', 'Request/response transfer of web pages (`GET/POST`); HTTPS encrypts via TLS.'],
+            ['**FTP**', '20 / 21', 'App layer (over TCP)', 'Upload/download files between client & server (port 21 control, 20 data).'],
+            ['**DNS**', '53', 'App layer (UDP/TCP)', 'Resolves domain names (`example.com`) → IP addresses.'],
+          ],
+        },
+        finalAnswer: 'TCP/UDP govern transport reliability vs speed; HTTP(S), FTP, and DNS power web browsing, file transfer, and name resolution.',
+        tldr: 'Ports worth memorizing: **FTP 21 · DNS 53 · HTTP 80 · HTTPS 443**!',
+      },
+      {
+        id: 'TSO 4k',
+        statement: 'Analyze Internet components and client-server architecture.',
+        kind: 'THEORY',
+        conceptHook: 'Trace what actually happens when you type a URL into a browser—tying together URL, DNS, ISP, Router, Client, and Server!',
+        steps: [
+          { label: '1. URL Anatomy', detail: '`https://` (**protocol/scheme**) + `www.college.edu` (**domain/host**) + `:443` (**port**) + `/sem1/notes` (**path**) + `?u=4` (**query string**) + `#top` (**fragment**).' },
+          { label: '2. Client–Server Request Lifecycle', detail: '1. **Client** (browser) parses URL and queries **DNS** for the server’s IP.\n2. Traffic routes via local **Wi-Fi/Router → ISP → Internet backbone** to the **Server**.\n3. Client opens a **TCP** (3-way handshake) + **TLS** connection (for HTTPS) and sends an **HTTP `GET`** request.\n4. **Server** processes request (possibly reading a DB), returns `200 OK` + HTML/CSS/JS/images.\n5. Browser renders the page!' },
+          { label: '3. Client–Server vs P2P', detail: 'Client–Server centralizes security, storage, and scaling (Amazon, Gmail, YouTube), though the server can bottleneck/fail without load balancers. In **P2P** (BitTorrent), peers act as both client & server.' },
+        ],
+        finalAnswer: 'URL + DNS + ISP/routers + HTTP(S) unite in the Client–Server request–response model powering the modern Web.',
+        tldr: 'Step sequence: `URL → DNS lookup → TCP handshake → HTTP GET → Server 200 OK → Render`!',
+      },
+    ],
+    flashcards: [
+      { front: 'How many cables are needed in a **Full Mesh** topology of 10 devices?', back: '$\\dfrac{n(n-1)}{2} = \\dfrac{10 \\times 9}{2} = \\mathbf{45}$ cables.' },
+      { front: 'Bit length of **IPv4** vs **IPv6**?', back: 'IPv4 = **32 bits**; IPv6 = **128 bits**.' },
+      { front: 'What is the **TCP 3-way handshake**?', back: '`SYN → SYN-ACK → ACK` (establishes a reliable connection before sending data).' },
+    ],
+    quiz: [
+      {
+        q: 'Which device connects **two different networks** and forwards packets using **IP addresses**?',
+        options: ['Hub', 'Repeater', 'Switch', 'Router'],
+        correct: 3,
+        explain: 'Routers operate at Layer 3 using IP addresses and routing tables.',
+        roast: 'Switches use MAC inside one LAN; Routers use IP across networks!',
+      },
+      {
+        q: 'A walkie-talkie is a classic example of which transmission mode?',
+        options: ['Simplex', 'Half-Duplex', 'Full-Duplex', 'Multiplex'],
+        correct: 1,
+        explain: 'Both people can talk, but only *one at a time* → Half-Duplex!',
+        roast: 'You have to say "Over!" before the other person talks → Half-Duplex!',
+      },
+    ],
+  },
+
+  /* ==================== UNIT 5 ==================== */
+  {
+    number: 5,
+    code: 'Unit 5.0',
+    title: 'Emerging Technologies',
+    hours: 8,
+    mappedCO: 'CO5',
+    vibe: 'IoT, Cybersecurity CIA triad, ML overview, Blockchain & Data Science in one sprint.',
+    concepts: [
+      {
+        code: '5.1',
+        title: 'Internet of Things (IoT): Architecture & Applications',
+        tag: 'MUST KNOW',
+        summary:
+          '**IoT** is a network of physical *"things"* embedded with **sensors, actuators, microcontrollers, and connectivity** that collect, exchange, and act on data over the Internet without constant human intervention.',
+        points: [
+          '**3-Layer IoT Architecture:** 1. **Perception (Sensing) Layer** (sensors: temp, motion, RFID + actuators) → 2. **Network Layer** (Wi-Fi, Bluetooth/BLE, Zigbee, LoRaWAN, 5G, MQTT/HTTP) → 3. **Application Layer** (smart-home app, dashboards, analytics). *(5-layer adds Transport, Processing/Cloud & Business layers!)*',
+          '**Smart Homes:** Smart thermostats, automated lights, smart locks/CCTV, voice assistants, leak detectors.',
+          '**Smart Cities:** Smart street lighting, adaptive traffic signals, smart waste bins, AQI monitoring, smart power grids & parking.',
+          '**Challenges:** Security/weak passwords, privacy, battery life, interoperability.',
+        ],
+        analogy: 'IoT gives ordinary objects (bulbs, fridges, dustbins) eyes (sensors), hands (actuators), and a Wi-Fi SIM card!',
+      },
+      {
+        code: '5.2',
+        title: 'Cybersecurity: Terminologies, CIA Triad, Threats & Defenses',
+        tag: 'MUST KNOW',
+        summary:
+          '**Cybersecurity** protects systems, networks, and data from digital attacks, anchored on the **CIA Triad**: **Confidentiality, Integrity, and Availability**.',
+        points: [
+          '**Key Terms:** *Asset* (what you protect), *Vulnerability* (weakness/bug), *Threat* (potential danger), *Risk* (likelihood × impact), *Exploit* (code abusing a bug), *Zero-day* (unpatched unknown flaw).',
+          '**Common Threats:** **Malware** (virus, worm, Trojan, **ransomware**, spyware), **Phishing** (fake emails/links), **DoS / DDoS** (flooding servers), **MITM** (eavesdropping in the middle), **SQL Injection** (malicious DB input), **Brute-force / Social engineering**.',
+          '**Countermeasures:** **Encryption** (AES, RSA, HTTPS), **Strong passwords + MFA/2FA**, **Firewalls & IDS/IPS**, **Antivirus/EDR**, **Regular patching**, **3-2-1 Backups** (kills ransomware!), **Least privilege**, and **User awareness**.',
+        ],
+        diagram: 'cia-triad',
+        analogy: 'Confidentiality = locked diary; Integrity = tamper-evident seal; Availability = you didn’t lose the key when you need to read it!',
+      },
+      {
+        code: '5.3',
+        title: 'Brief Overview: Smart Systems & Agents (CFET 5.3)',
+        tag: 'CONCEPT',
+        summary:
+          '*(Standalone course `100105` is excluded per your request — here is the compact topic 5.3 summary required strictly to pass CFET 100108!)* Designing software/machines that mimic human tasks like perception, reasoning, and decision-making.',
+        points: [
+          '**Agent model:** Perceives its **environment** via **sensors** and acts upon it via **actuators** to maximize a **performance measure** (e.g. a thermostat, spam filter, or vacuum robot).',
+          '**Main agent flavors:** Simple reflex (if-then), model-based (tracks state), goal-based, utility-based, and learning agents.',
+          '**Everyday apps:** Maps navigation, voice assistants, spam filters, medical scan triage, recommendation feeds, fraud alerts.',
+        ],
+        analogy: 'A basic thermostat is a tiny agent: sensor = thermometer, rule = "if temp > 26°C turn AC ON", actuator = AC relay!',
+      },
+      {
+        code: '5.4',
+        title: 'Machine Learning (ML) Paradigms & Applications',
+        tag: 'EXAM FAV',
+        summary:
+          'Instead of hand-coding rigid `if-else` rules, **Machine Learning** lets algorithms **learn patterns directly from data** and improve with experience.',
+        points: [
+          '**1. Supervised Learning (Labeled data):** Learns input $X \\to$ known output $Y$. *Regression* (continuous number: house price) & *Classification* (category: spam vs ham, tumor detection).',
+          '**2. Unsupervised Learning (Unlabeled data):** Discovers hidden structure on its own! *Clustering* (k-means customer segments) & *Dimensionality reduction* (PCA) & *Association* (market basket).',
+          '**3. Reinforcement Learning (Trial & Error):** Agent interacts with environment, earns **rewards / penalties**, learns an optimal policy (game playing, robotics, autonomous driving).',
+        ],
+        analogy: 'Supervised = studying with an answer key; Unsupervised = sorting a pile of mixed socks without labels; Reinforcement = training a puppy with treats!',
+      },
+      {
+        code: '5.5',
+        title: 'Blockchain: Distributed Ledger, Blocks, Hashing & Decentralization',
+        tag: 'MUST KNOW',
+        summary:
+          'A **Blockchain** is a **decentralized, append-only, tamper-evident distributed ledger** where transactions are packed into **blocks** and chained together using **cryptographic hashes** (e.g. **SHA-256**)!',
+        points: [
+          '**Inside every block:** Block header (index, timestamp, **previous block’s hash**, nonce, Merkle root) + **transaction data** + **current block’s hash**.',
+          '**Genesis Block:** Block `#0` (first block; `prev_hash = 0000...`).',
+          '**Cryptographic Hashing (SHA-256):** One-way, deterministic, fixed-length (256-bit / 64 hex chars), collision-resistant, **avalanche effect** (change 1 tiny comma → *entire* hash flips!).',
+          '**Decentralization & Consensus:** No single bank/boss! Thousands of peer nodes hold identical copies and agree on new blocks via **consensus** (**PoW** Proof of Work, **PoS** Proof of Stake).',
+          '**Beyond crypto:** Supply-chain tracking, tamper-proof academic degrees, land registries, smart contracts (Ethereum), voting audits.',
+        ],
+        diagram: 'blockchain-chain',
+        analogy: 'Imagine a hostel expense notebook where *every single student* keeps an exact copy, and every page ends with a wax seal computed from the entire page + the previous seal. Nobody can sneakily erase their ₹200 debt!',
+      },
+      {
+        code: '5.6',
+        title: 'Data Science: Lifecycle & Decision Making',
+        tag: 'EXAM FAV',
+        summary:
+          '**Data Science** combines **statistics/math, programming, and domain expertise** to turn messy raw data into actionable insights & predictions.',
+        points: [
+          '**6-Stage Data Science Lifecycle:** 1. **Problem Definition / Capture** → 2. **Data Collection** → 3. **Data Cleaning & Preprocessing** *(missing values, outliers, duplicates — takes ~60–80% of real time!)* → 4. **Exploratory Data Analysis (EDA) & Visualization** → 5. **Modeling / Evaluation** → 6. **Deployment, Communication & Monitoring**.',
+          '**4 Analytics Types:** *Descriptive* (what happened?), *Diagnostic* (why?), *Predictive* (what will happen?), *Prescriptive* (what should we do?).',
+        ],
+        analogy: 'Garbage in, garbage out! Data cleaning is washing and chopping veggies—skip it and even the fanciest recipe tastes awful.',
+      },
+    ],
+    tsos: [
+      {
+        id: 'TSO 5a',
+        statement: 'Explain the concept and architecture of IoT.',
+        kind: 'THEORY',
+        conceptHook: 'Define IoT and walk cleanly through the **3-layer** (and 5-layer bonus) IoT architecture from sensor to cloud dashboard!',
+        steps: [
+          { label: '1. Concept', detail: '**IoT (Internet of Things)** embeds everyday physical objects with sensors, actuators, microcontrollers (ESP32/Arduino), and network links so they sense, transmit, and act autonomously over the Internet.' },
+          { label: '2. Three-Layer IoT Architecture', detail: '1. **Perception (Physical) Layer:** Hardware "eyes & hands" — sensors (temp DHT11, ultrasonic, GPS, RFID, camera) measure the environment; **actuators** (relays, motors, valves) execute actions.\n2. **Network (Transmission) Layer:** Transports sensor data securely to servers/gateways via Wi-Fi, BLE, Zigbee, LoRaWAN, 4G/5G, Ethernet using lightweight protocols (**MQTT, CoAP, HTTP**).\n3. **Application Layer:** Delivers domain services to end users — mobile apps, cloud analytics, alerts (smart home, healthcare, agriculture).\n*(5-layer extension adds **Processing/Middleware** [cloud/edge DB] and **Business** layers!)*' },
+        ],
+        finalAnswer: 'IoT connects sensor-equipped physical devices through **Perception → Network → Application** layers (plus optional Edge/Cloud Processing & Business layers).',
+        tldr: 'Draw 3 stacked boxes: **Perception** (sensors) → **Network** (Wi-Fi/MQTT/5G) → **Application** (app/dashboard)!',
+      },
+      {
+        id: 'TSO 5b',
+        statement: 'Analyze IoT applications in real-world scenarios.',
+        kind: 'APPLICATION',
+        conceptHook: 'Cover **Smart Homes, Smart Cities, Healthcare (IoMT), Smart Agriculture, and Industrial IoT (IIoT)** — noting sensors → action → benefit + key challenges!',
+        steps: [
+          { label: 'Key Real-World Scenarios', detail: '- **Smart Homes:** Smart thermostats (auto-cut AC when empty → save energy), motion lights, smart locks/cameras, smoke/gas leak alarms.\n- **Smart Cities:** Adaptive traffic lights (cut jams), smart streetlights (dim on empty roads), ultrasonic smart dustbins (optimize pickup routes), AQI/noise sensors, smart parking & smart grids.\n- **Smart Agriculture:** Soil-moisture + weather sensors trigger automated drip irrigation → saves 30–50% water.\n- **Healthcare (Wearables):** Smartwatches track ECG/SpO₂, alert doctors on falls/arrhythmia.\n- **Industrial IoT (IIoT):** Vibration sensors on factory motors predict failures *before* breakdown (**predictive maintenance**).' },
+          { label: 'Key Challenges to Note', detail: 'Security (botnets like Mirai via default passwords), data privacy, battery constraints, and lack of universal standards.' },
+        ],
+        finalAnswer: 'IoT drives efficiency, safety, and automation across homes, cities, farms, hospitals, and factories—requiring strong security and privacy safeguards.',
+        tldr: 'For every IoT app, write the triple: **`Sensor → Decision → Actuator`**!',
+      },
+      {
+        id: 'TSO 5c',
+        statement: 'Explain basic cybersecurity concepts and terminologies.',
+        kind: 'THEORY',
+        conceptHook: 'Draw & decode the **CIA Triad** and define the 8 must-know security terms cleanly!',
+        steps: [
+          { label: '1. The CIA Triad', detail: '- **Confidentiality:** Only authorized users can *read* sensitive data (enforced by **encryption, passwords, MFA, access control**).\n- **Integrity:** Data stays accurate, complete, and *unaltered* in storage/transit (enforced by **hashes SHA-256, digital signatures, checksums**).\n- **Availability:** Systems & data remain *accessible* to legitimate users when needed (enforced by **redundancy, backups, UPS, DDoS mitigation**).' },
+          { label: '2. Essential Terminologies', detail: '- **Asset:** Anything valuable (data, server, money).\n- **Vulnerability:** Flaw/weakness in software, hardware, or human habits.\n- **Threat:** Potential cause of harm (hacker, malware, fire).\n- **Risk:** Likelihood of a threat exploiting a vulnerability × impact.\n- **Exploit:** Tool/technique taking advantage of a vulnerability (**Zero-day** = unknown, unpatched flaw).\n- **Authentication** (who are you?) vs **Authorization** (what are you allowed to do?) · **Firewall** (traffic filter) · **Encryption** (plaintext → ciphertext).' },
+        ],
+        finalAnswer: 'Cybersecurity protects **Confidentiality, Integrity, and Availability (CIA)** by managing assets, vulnerabilities, threats, risks, and authentication.',
+        tldr: 'Don’t mix up **Authentication** (login ID check) vs **Authorization** (admin vs student permission)!',
+      },
+      {
+        id: 'TSO 5d',
+        statement: 'Explain the effectiveness of cyber threats and appropriate countermeasures.',
+        kind: 'COMPARISON',
+        conceptHook: 'Map every major cyber threat to which CIA pillar it attacks, why it’s effective, and its #1 countermeasure!',
+        steps: [{ label: 'Defense-in-Depth', detail: 'No single tool blocks everything—stack technical controls (patches, firewalls, MFA, backups) with human awareness!' }],
+        table: {
+          caption: 'Major Cyber Threats vs Effective Countermeasures',
+          headers: ['Threat', 'CIA Hit', 'How It Works', 'Best Countermeasures'],
+          rows: [
+            ['**Phishing**', 'C / I', 'Fake email/SMS tricks user into giving passwords/OTP', 'User training, **MFA/2FA**, check URLs, email filters'],
+            ['**Ransomware**', 'A / C', 'Encrypts files & demands ransom for key', '**Offline 3-2-1 backups**, patching, EDR/antivirus, never run unknown `.exe`'],
+            ['**DDoS Attack**', 'A', 'Botnet floods server with traffic to crash it', 'Rate limiting, CDN/WAF (Cloudflare), load balancing'],
+            ['**MITM**', 'C / I', 'Intercepts data on open/public Wi-Fi', '**HTTPS/TLS**, VPN, certificate pinning'],
+            ['**SQL Injection**', 'C / I', 'Injects SQL inside login/search inputs', '**Parameterized queries**, input validation, least privilege'],
+            ['**Brute Force**', 'C', 'Tries millions of passwords automatically', 'Long unique passwords, **MFA**, account lockout / CAPTCHA'],
+          ],
+        },
+        finalAnswer: 'Layering MFA, encryption, patching, parameterized queries, firewalls, and offline backups neutralizes the vast majority of cyber threats.',
+        tldr: 'Single highest-ROI defense against stolen passwords: **MFA/2FA**! Against ransomware: **Offline backups**!',
+      },
+      {
+        id: 'TSO 5e',
+        statement: 'Explain the fundamentals of Artificial Intelligence and AI agents.',
+        kind: 'THEORY',
+        conceptHook: 'Compact CFET 100108 exam answer *(note: standalone course 100105 is excluded as requested)* covering definition, the agent–environment loop (PEAS), and the 5 agent types.',
+        steps: [
+          { label: '1. Core Idea (CFET 5.3 Scope)', detail: 'Branch of computer science building systems capable of performing tasks associated with human intelligence—such as perception, reasoning, learning, language processing, and decision-making.' },
+          { label: '2. Agent Architecture & PEAS', detail: 'An **agent** senses its **Environment** through **Sensors** and acts on it via **Actuators** to maximize a **Performance measure** (*PEAS*). Example — *Robot Vacuum*: P = clean floor & low battery, E = rooms/obstacles, A = wheels/suction brush, S = bumper/cliff/dirt sensors.' },
+          { label: '3. Five Types of Agents', detail: '1. **Simple Reflex** (acts on current percept via if-then rules, e.g. thermostat).\n2. **Model-Based Reflex** (keeps internal state for partially observable worlds).\n3. **Goal-Based** (plans actions to reach a target, e.g. GPS route).\n4. **Utility-Based** (picks the *best/happiest* trade-off among goals).\n5. **Learning Agent** (improves performance over time from feedback).' },
+        ],
+        finalAnswer: 'Agents follow a `Sensor → Agent Program → Actuator` loop inside an environment, ranging from simple reflex to utility-based and learning agents.',
+        tldr: 'Remember **PEAS**: **P**erformance, **E**nvironment, **A**ctuators, **S**ensors!',
+      },
+      {
+        id: 'TSO 5f',
+        statement: 'Analyze types of learning paradigms and their applications.',
+        kind: 'COMPARISON',
+        conceptHook: 'Compare Supervised, Unsupervised, and Reinforcement Learning across data type, goal, classic algorithms, and real apps!',
+        steps: [{ label: 'Quick Note', detail: 'Each paradigm picks a different feedback signal: **labels**, **structure**, or **rewards**.' }],
+        table: {
+          caption: 'The 3 Machine Learning Paradigms',
+          headers: ['Paradigm', 'Training Data', 'Core Tasks', 'Sample Algorithms', 'Applications'],
+          rows: [
+            ['**Supervised**', '**Labeled** $(X, Y)$ pairs', 'Regression, Classification', 'Linear/Logistic Reg., Decision Tree, k-NN, SVM', 'Spam filter, house-price prediction, credit scoring, medical diagnosis'],
+            ['**Unsupervised**', '**Unlabeled** $X$ only', 'Clustering, Dim. Reduction, Association', 'k-Means, Hierarchical, PCA, Apriori', 'Customer segmentation, anomaly detection, topic grouping'],
+            ['**Reinforcement**', 'Environment states + **Rewards/Penalties**', 'Sequential control / optimal policy', 'Q-Learning, Policy Gradients, DQN', 'Game playing (chess/Go), robotics, traffic control, self-driving'],
+          ],
+        },
+        finalAnswer: 'Supervised predicts from labeled answers, Unsupervised finds hidden clusters/patterns, and Reinforcement learns actions via trial-and-error rewards.',
+        tldr: 'One-word summary: **Labels** (Supervised) · **Patterns** (Unsupervised) · **Rewards** (Reinforcement)!',
+      },
+      {
+        id: 'TSO 5g',
+        statement: 'Explain the concept of blockchain and distributed ledger.',
+        kind: 'THEORY',
+        conceptHook: 'Define DLT vs Blockchain, list the anatomy of a block, contrast centralized vs distributed ledgers, and mention 4 practical uses.',
+        steps: [
+          { label: '1. Distributed Ledger & Blockchain', detail: 'A **ledger** records transactions. Instead of one central bank database, a **Distributed Ledger (DLT)** replicates the synchronized ledger across many independent peer nodes. A **Blockchain** is a DLT that batches transactions into chronologically linked **blocks**—making history **immutable (append-only), transparent, and verifiable** without intermediaries.' },
+          { label: '2. Structure of a Block', detail: '1. **Index / Block #** (`#0` = Genesis Block).\n2. **Timestamp** (when created).\n3. **Data** (transactions / records / Merkle root).\n4. **Previous Hash** (cryptographic fingerprint of block $n-1$ — creates the chain!).\n5. **Nonce** (number tweaked by miners during PoW) & **Current Hash** (e.g. SHA-256).' },
+          { label: '3. Applications & Types', detail: '**Types:** Public/Permissionless (Bitcoin, Ethereum), Private (enterprise), Consortium (bank groups). **Uses:** Cryptocurrencies, supply-chain provenance, tamper-proof degrees/certificates, land records, smart contracts, healthcare records.' },
+        ],
+        finalAnswer: 'A blockchain is a replicated, append-only distributed ledger of hash-linked blocks eliminating single-point intermediaries.',
+        tldr: 'Draw 3 linked boxes: `Data | Prev Hash | Hash` — starting from **Block #0 (Genesis)**!',
+      },
+      {
+        id: 'TSO 5h',
+        statement: 'Analyze the role of hashing and decentralization in blockchain systems.',
+        kind: 'THEORY',
+        conceptHook: 'Show *how* **hashing** prevents silent tampering (avalanche effect) and *how* **decentralization + consensus** stops an attacker from simply recalculating every hash!',
+        steps: [
+          { label: '1. Role of Cryptographic Hashing (e.g. SHA-256)', detail: '- **Deterministic & Fixed-size:** Always outputs a unique 256-bit (64 hex) digest.\n- **One-way (Pre-image resistant):** Cannot reverse a hash back into the original data.\n- **Avalanche Effect:** Altering even **1 bit** inside Block #5 completely changes Block #5’s hash → breaks Block #6’s stored `prev_hash` → invalidates #6, #7, … to the tip! **Instant tamper detection!**' },
+          { label: '2. Role of Decentralization & Consensus', detail: 'On a *single* server, a hacker could recompute all hashes from #5 onward. **Decentralization** stops that: **thousands of independent nodes** hold copies and run **consensus** (PoW/PoS). To forge history, an attacker must out-compute/control **$>51\\%$ of the entire global network** simultaneously (economically infeasible!). Also removes **single points of failure** and **censorship**.' },
+        ],
+        finalAnswer: '**Hashing** makes tampering mathematically obvious (immutability); **Decentralization + Consensus** makes rewriting history practically impossible (trustlessness & resilience).',
+        tldr: 'Hashing = **tamper-evident**; Decentralization + Consensus = **tamper-proof** (needs 51% takeover)!',
+      },
+      {
+        id: 'TSO 5i',
+        statement: 'Describe the concept of data science and the stages of the data science lifecycle.',
+        kind: 'THEORY',
+        conceptHook: 'Define Data Science (Venn diagram: Math/Stats + CS/Coding + Domain Knowledge) and walk through all **6 lifecycle stages**!',
+        steps: [
+          { label: '1. What is Data Science?', detail: 'An interdisciplinary field combining **statistics/mathematics, programming (Python/R/SQL), and domain expertise** to extract meaningful insights, patterns, and predictions from structured & unstructured data.' },
+          { label: '2. The 6 Stages of the Data Science Lifecycle', detail: '1. **Problem Understanding:** Define the exact business/engineering question & success metric (e.g. "predict student dropout risk").\n2. **Data Collection (Acquisition):** Gather from databases (SQL), APIs, sensors/IoT, CSVs, web logs.\n3. **Data Cleaning & Preparation:** Fix missing values, remove duplicates/outliers, normalize formats, engineer features *(usually 60–80% of project effort!)*. \n4. **Exploratory Data Analysis (EDA):** Summary stats & charts (histograms, scatter plots, heatmaps) to uncover trends & correlations.\n5. **Modeling & Evaluation:** Train statistical/ML models; test on unseen data (accuracy, RMSE, precision/recall).\n6. **Deployment & Communication:** Present insights via dashboards/stories, deploy to production, and monitor for **data drift**.' },
+        ],
+        finalAnswer: 'Data science cycles through **Problem → Collection → Cleaning → EDA → Modeling/Evaluation → Deployment & Monitoring**.',
+        tldr: 'Mnemonic: **P-C-C-E-M-D** (*"Please Clean Crappy Excel, Make Dashboards"*!).',
+      },
+      {
+        id: 'TSO 5j',
+        statement: 'Analyze the role of data in decision making.',
+        kind: 'APPLICATION',
+        conceptHook: 'Contrast gut-feeling vs **Data-Driven Decision Making (DDDM)**, outline the 4 analytics levels, and give crisp industry examples (+ ethical cautions!).',
+        steps: [
+          { label: '1. Four Levels of Data Analytics', detail: '1. **Descriptive** (*What happened?*): Monthly sales dropped 12% in July.\n2. **Diagnostic** (*Why?*): Website checkout timed out on mobile Chrome.\n3. **Predictive** (*What will happen?*): Forecasting Diwali demand spike.\n4. **Prescriptive** (*What should we do?*): Auto-rerouting delivery trucks & scaling cloud servers.' },
+          { label: '2. Impact Across Real Domains', detail: '- **Business/E-commerce:** Dynamic pricing, inventory forecasting, personalized recommendations (reduces waste & boosts retention).\n- **Healthcare:** Early epidemic tracking, ICU risk alerts, clinical trial efficacy.\n- **Public Policy & Smart Cities:** Designing metro routes from commuter GPS data, targeting drought relief.\n- **Key Benefits:** Cuts **cognitive bias**, enables **measurable A/B experiments**, speeds up reactions, and uncovers hidden risks.\n- **Cautions:** Beware **biased/incomplete data**, confusing **correlation with causation**, and violating **user privacy**!' },
+        ],
+        finalAnswer: 'Data replaces guesswork with objective, measurable decisions across descriptive, diagnostic, predictive, and prescriptive analytics—provided data is clean, unbiased, and ethical.',
+        tldr: 'Classic trap to drop: **Correlation $\\neq$ Causation** (ice-cream sales & drowning both rise in summer because of heat!).',
+      },
+    ],
+    flashcards: [
+      { front: 'What does the **CIA Triad** stand for in cybersecurity?', back: '**Confidentiality, Integrity, and Availability**.' },
+      { front: 'What is the **Genesis Block** in a blockchain?', back: 'Block **`#0`** — the very first block in a blockchain (its `previous_hash` is all zeros).' },
+      { front: 'Which stage of the Data Science lifecycle consumes the most time (~60–80%)?', back: '**Data Cleaning & Preprocessing** (handling missing values, duplicates, outliers, formatting).' },
+    ],
+    quiz: [
+      {
+        q: 'Which layer of the 3-layer IoT architecture contains **sensors and actuators**?',
+        options: ['Application layer', 'Network layer', 'Perception layer', 'Transport layer'],
+        correct: 2,
+        explain: 'The Perception (physical/sensing) layer interfaces directly with the real world via sensors & actuators.',
+        roast: 'Sensors *perceive* the world → Perception layer!',
+      },
+      {
+        q: 'A **DDoS attack** primarily violates which pillar of the CIA triad?',
+        options: ['Confidentiality', 'Integrity', 'Availability', 'Authorization'],
+        correct: 2,
+        explain: 'Flooding a server stops legitimate users from accessing it → attacks **Availability**!',
+        roast: 'DDoS shuts the doors so nobody can get in → Availability!',
+      },
+      {
+        q: 'Segmenting customers into groups using **unlabeled** shopping data is an example of:',
+        options: ['Supervised regression', 'Supervised classification', 'Unsupervised clustering', 'Reinforcement learning'],
+        correct: 2,
+        explain: 'No labels + grouping similar points = unsupervised clustering (e.g. k-Means)!',
+        roast: 'Unlabeled data = Unsupervised!',
+      },
+    ],
+  },
+]
