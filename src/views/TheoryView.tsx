@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import {
@@ -14,8 +14,10 @@ import {
   GraduationCap,
   Layers,
   Lightbulb,
+  Play,
   Sparkles,
   Trophy,
+  Volume2,
   Wrench,
 } from 'lucide-react'
 import type { SolvedTSO, TheoryCourse } from '../data/types'
@@ -25,9 +27,13 @@ import { DataTable, FormulaCard, RichText } from '../components/RichText'
 import { ConceptDiagram } from '../components/ConceptDiagram'
 import { PlaygroundEmbed } from '../components/Playgrounds'
 import { DrillDeck } from '../components/DrillDeck'
+import { ChaiMonSvg } from '../components/FunWidgets'
 import { useStore } from '../lib/store'
 import { sfx } from '../lib/sound'
 import { spawnComicPop } from '../lib/fun'
+import { buildConceptLesson, buildTsoLesson, type ChaiLesson } from '../lib/chaiLesson'
+
+const ChaiTutorModal = lazy(() => import('../components/ChaiTutorModal'))
 
 type UnitTab = 'concepts' | 'tsos' | 'playground' | 'drill'
 
@@ -60,6 +66,7 @@ export function TheoryView({
   const [openTSOs, setOpenTSOs] = useState<Record<string, boolean>>(() =>
     initialTsoId ? { [initialTsoId]: true } : {},
   )
+  const [tutorState, setTutorState] = useState<{ lessons: ChaiLesson[]; index: number } | null>(null)
 
   useEffect(() => {
     setUnitNum(Math.min(Math.max(1, initialUnit), course.units.length))
@@ -93,6 +100,17 @@ export function TheoryView({
     () => unit.tsos.filter((t) => isTSOSolved(course.code, t.id)).length,
     [unit.tsos, isTSOSolved, course.code],
   )
+  const openConceptTutor = (startIndex: number) => {
+    sfx.pop()
+    const lessons = unit.concepts.map((c) => buildConceptLesson(course.code, course.shortName, course.accent, c))
+    setTutorState({ lessons, index: startIndex })
+  }
+  const openTsoTutor = (tsoId: string) => {
+    sfx.pop()
+    const lessons = unit.tsos.map((t) => buildTsoLesson(course.code, course.shortName, course.accent, t))
+    const idx = Math.max(0, unit.tsos.findIndex((t) => t.id === tsoId))
+    setTutorState({ lessons, index: idx })
+  }
   const unitRemaining = Math.max(0, unit.tsos.length - unitSolvedCount)
   const unitEverCleared = isUnitEverCleared(course.code, unit.number)
   const nextReward = getNextReward(clearedUnits.length)
@@ -361,7 +379,29 @@ export function TheoryView({
         {/* TAB 1: CONCEPTS */}
         {tab === 'concepts' && (
           <div className="space-y-6">
-            {unit.concepts.map((c) => {
+            {unit.concepts.length > 0 && (
+              <div className="zine-card-sm flex flex-wrap items-center justify-between gap-3 bg-[#15372c] text-[#f8f5e6] px-4 py-3 border-[#18122b]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ChaiMonSvg mood="hyped" shades={false} hat="none" pointing className="h-12 w-14 shrink-0 text-[#ffe14d]" />
+                  <div className="min-w-0">
+                    <div className="font-poster text-[10px] sm:text-xs text-[#ffe14d]">
+                      CHAI-MON VISUAL CLASSROOM
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#f8f5e6]/90">
+                      Let Chai-mon read aloud &amp; visually explain all {unit.concepts.length} topics in Unit {unit.number} on the chalkboard!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openConceptTutor(0)}
+                  className="zine-btn bg-[#FFE14D] ink-on-bright inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono-zine font-bold shrink-0"
+                >
+                  <Play className="h-3.5 w-3.5" /> Start Unit Lesson
+                </button>
+              </div>
+            )}
+            {unit.concepts.map((c, cIdx) => {
               const mastered = isConceptMastered(course.code, c.code)
               return (
                 <article
@@ -378,22 +418,34 @@ export function TheoryView({
                           {c.tag}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 font-display text-xl font-extrabold">{c.title}</h3>
+                      <h3 className="mt-1.5 font-display text-xl font-extrabold">
+                        <RichText text={c.title} />
+                      </h3>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const on = toggleConcept(course.code, c.code)
-                        if (on) sfx.stamp()
-                        else sfx.click()
-                      }}
-                      className={`zine-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs ${
-                        mastered ? 'bg-[#B8F229] ink-on-bright' : 'bg-[var(--bg-subtle)]'
-                      }`}
-                    >
-                      <Check className="h-3.5 w-3.5" /> {mastered ? 'Got It!' : 'Mark Read'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openConceptTutor(cIdx)}
+                        className="zine-btn bg-[#FFE14D] ink-on-bright inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+                        title="Let Chai-mon read aloud & visually explain this topic"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" /> Chai Explain
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const on = toggleConcept(course.code, c.code)
+                          if (on) sfx.stamp()
+                          else sfx.click()
+                        }}
+                        className={`zine-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs ${
+                          mastered ? 'bg-[#B8F229] ink-on-bright' : 'bg-[var(--bg-subtle)]'
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" /> {mastered ? 'Got It!' : 'Mark Read'}
+                      </button>
+                    </div>
                   </div>
 
                   <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
@@ -586,7 +638,15 @@ export function TheoryView({
                               )}
                             </div>
 
-                            <div className="flex items-center justify-end pt-1">
+                            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => openTsoTutor(tso.id)}
+                                className="zine-btn bg-[#FFE14D] ink-on-bright inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold"
+                                title="Let Chai-mon read & walk through this solution step-by-step"
+                              >
+                                <Volume2 className="h-4 w-4" /> Chai Walk Through
+                              </button>
                               <button
                                 type="button"
                                 onClick={(e) => handleToggleTSO(tso.id, e)}
@@ -645,6 +705,16 @@ export function TheoryView({
           Next Unit →
         </button>
       </div>
+
+      {tutorState && (
+        <Suspense fallback={null}>
+          <ChaiTutorModal
+            lessons={tutorState.lessons}
+            initialLessonIndex={tutorState.index}
+            onClose={() => setTutorState(null)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

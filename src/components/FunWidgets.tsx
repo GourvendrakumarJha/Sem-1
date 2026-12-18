@@ -84,12 +84,54 @@ const BUDDY_POKE_LINES = [
 ]
 
 /** Crisp 16x22 3D-shaded 8-bit pixel-art cutting-chai glass mascot with unlockable hats */
-function ChaiMonSvg({ mood, shades, hat }: { mood: BuddyMood; shades: boolean; hat: ChaiHat }) {
+export function ChaiMonSvg({
+  mood,
+  shades,
+  hat,
+  talking = false,
+  pointing = false,
+  className = 'h-[72px] w-14 sm:h-[88px] sm:w-16',
+}: {
+  mood: BuddyMood | 'thinking' | 'warning'
+  shades: boolean
+  hat: ChaiHat
+  talking?: boolean
+  pointing?: boolean
+  className?: string
+}) {
+  const [mouthFrame, setMouthFrame] = useState(0)
+  useEffect(() => {
+    if (!talking) {
+      setMouthFrame(0)
+      return
+    }
+    const id = window.setInterval(() => setMouthFrame((f) => (f + 1) % 3), 125)
+    return () => window.clearInterval(id)
+  }, [talking])
+
   const k = '#18122b'
-  const tea = mood === 'panic' ? '#ff6b2b' : '#d9822b'
-  const teaDark = mood === 'panic' ? '#c93c00' : '#a65a14'
+  const isAlert = mood === 'panic' || mood === 'warning'
+  const tea = isAlert ? '#ff6b2b' : '#d9822b'
+  const teaDark = isAlert ? '#c93c00' : '#a65a14'
   return (
-    <svg viewBox="0 -2 16 22" className="pixel-art h-[72px] w-14 sm:h-[88px] sm:w-16 drop-shadow-[4px_4px_0_#18122b]">
+    <svg
+      viewBox={pointing ? '0 -3 23 23' : '0 -2 16 22'}
+      className={`pixel-art ${className} drop-shadow-[4px_4px_0_#18122b]`}
+    >
+      {/* Thinking sparkle bulb / Warning pixel badge */}
+      {mood === 'thinking' && (
+        <motion.g animate={{ y: [0, -1, 0], opacity: [0.75, 1, 0.75] }} transition={{ repeat: Infinity, duration: 1.1 }}>
+          <rect x="0" y="0" width="2" height="2" fill="#ffe14d" />
+          <rect x="1" y="-1" width="1" height="1" fill="#fffdf7" />
+        </motion.g>
+      )}
+      {mood === 'warning' && (
+        <motion.g animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 0.6 }}>
+          <rect x="0" y="-1" width="3" height="5" fill="#ff3b30" />
+          <rect x="1" y="0" width="1" height="2" fill="#fffdf7" />
+          <rect x="1" y="3" width="1" height="1" fill="#fffdf7" />
+        </motion.g>
+      )}
       {/* Animated square pixel steam (only when hatless) */}
       {hat === 'none' && (
         <>
@@ -232,7 +274,21 @@ function ChaiMonSvg({ mood, shades, hat }: { mood: BuddyMood; shades: boolean; h
       <rect x="3" y="13" width="2" height="1" fill="#ff4d9d" />
       <rect x="11" y="13" width="2" height="1" fill="#ff4d9d" />
       {/* Mouth */}
-      {mood === 'panic' ? (
+      {talking ? (
+        mouthFrame === 0 ? (
+          <rect x="6" y="14" width="4" height="1" fill={k} />
+        ) : mouthFrame === 1 ? (
+          <>
+            <rect x="6" y="14" width="4" height="2" fill={k} />
+            <rect x="7" y="15" width="2" height="1" fill="#ff4d9d" />
+          </>
+        ) : (
+          <>
+            <rect x="7" y="13" width="2" height="3" fill={k} />
+            <rect x="7" y="15" width="2" height="1" fill="#ff4d9d" />
+          </>
+        )
+      ) : isAlert ? (
         <rect x="7" y="14" width="2" height="2" fill={k} />
       ) : mood === 'hyped' ? (
         <>
@@ -241,6 +297,22 @@ function ChaiMonSvg({ mood, shades, hat }: { mood: BuddyMood; shades: boolean; h
         </>
       ) : (
         <rect x="6" y="14" width="4" height="1" fill={k} />
+      )}
+      {/* Pixel wooden chalk pointer stick (teacher mode) */}
+      {pointing && (
+        <motion.g
+          style={{ transformOrigin: '14px 13px' }}
+          animate={talking ? { rotate: [-6, 8, -4, 6, -6] } : { rotate: [0, 3, 0] }}
+          transition={{ repeat: Infinity, duration: talking ? 1.0 : 2.2 }}
+        >
+          <rect x="14" y="12" width="2" height="1" fill={k} />
+          <rect x="15" y="11" width="2" height="1" fill="#f5d08a" />
+          <rect x="16" y="10" width="2" height="1" fill="#f5d08a" />
+          <rect x="17" y="9" width="2" height="1" fill="#e0a94c" />
+          <rect x="18" y="8" width="2" height="1" fill="#f5d08a" />
+          <rect x="19" y="7" width="2" height="1" fill="#ff4d9d" />
+          <rect x="20" y="6" width="2" height="1" fill="#ffe14d" />
+        </motion.g>
       )}
     </svg>
   )

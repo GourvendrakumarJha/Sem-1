@@ -325,6 +325,16 @@ class SoundEngine {
       this.tone(880, 0.16, 'sawtooth', 0.07, 0, 160)
     }
   }
+
+  public talkBlip(seed = 0) {
+    const now = performance.now()
+    if (now - this.lastTick < 75) return
+    this.lastTick = now
+    const scale = [392, 440, 493.88, 523.25, 587.33, 659.25]
+    const f = scale[Math.abs(seed) % scale.length]
+    const wave: OscillatorType = this.pack === 'lofi' ? 'sine' : 'triangle'
+    this.tone(f, 0.055, wave, 0.09, 0, f * 1.06)
+  }
 }
 
 export const sfx = new SoundEngine()

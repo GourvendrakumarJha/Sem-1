@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
 import {
   AlertTriangle,
@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Sparkles,
   Terminal,
+  Volume2,
   Wrench,
 } from 'lucide-react'
 import type { LabCourse } from '../data/types'
@@ -17,6 +18,9 @@ import { CodeBlock } from '../components/CodeBlock'
 import { useStore } from '../lib/store'
 import { sfx } from '../lib/sound'
 import { spawnComicPop } from '../lib/fun'
+import { buildLabLesson, type ChaiLesson } from '../lib/chaiLesson'
+
+const ChaiTutorModal = lazy(() => import('../components/ChaiTutorModal'))
 
 export function LabView({
   lab,
@@ -34,6 +38,7 @@ export function LabView({
       : lab.experiments[0].id,
   )
   const [revealedViva, setRevealedViva] = useState<Record<string, boolean>>({})
+  const [tutorState, setTutorState] = useState<{ lessons: ChaiLesson[]; index: number } | null>(null)
 
   useEffect(() => {
     if (initialExpId && lab.experiments.some((e) => e.id === initialExpId)) {
@@ -193,9 +198,25 @@ export function LabView({
               <h2 className="font-poster text-base sm:text-xl leading-snug">{exp.title}</h2>
               <p className="font-scribble text-xl text-[var(--ink-muted)]">{exp.quip}</p>
             </div>
-            {signed && (
-              <span className="rubber-stamp text-sm text-[var(--stamp-green)]">SIGNED!</span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.pop()
+                  const lessons = lab.experiments.map((item) =>
+                    buildLabLesson(lab.code, lab.shortName, lab.accent, item),
+                  )
+                  setTutorState({ lessons, index: Math.max(0, expIdx) })
+                }}
+                className="zine-btn bg-[#FFE14D] ink-on-bright inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+                title="Let Chai-mon read aloud & explain this experiment"
+              >
+                <Volume2 className="h-3.5 w-3.5" /> Chai Explain Lab
+              </button>
+              {signed && (
+                <span className="rubber-stamp text-sm text-[var(--stamp-green)]">SIGNED!</span>
+              )}
+            </div>
           </div>
 
           <div className="border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] p-4 text-sm">
@@ -382,6 +403,16 @@ export function LabView({
           </div>
         </article>
       </div>
+
+      {tutorState && (
+        <Suspense fallback={null}>
+          <ChaiTutorModal
+            lessons={tutorState.lessons}
+            initialLessonIndex={tutorState.index}
+            onClose={() => setTutorState(null)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }
